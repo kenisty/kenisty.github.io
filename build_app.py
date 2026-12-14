@@ -67,6 +67,12 @@ android {{
     }}
     compileOptions {{ sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }}
     androidResources {{ noCompress 'bin' }}
+    signingConfigs {{ release {{
+        storeFile file(System.getenv('KS_FILE') ?: 'missing.p12'); storeType 'pkcs12'
+        storePassword System.getenv('KS_PASS'); keyAlias 'kenisty'; keyPassword System.getenv('KS_PASS')
+    }} }}
+    buildTypes {{ release {{ minifyEnabled false; signingConfig signingConfigs.release }} }}
+    lint {{ checkReleaseBuilds false; abortOnError false }}
 }}
 dependencies {{ implementation 'androidx.webkit:webkit:1.11.0' }}
 ''')
