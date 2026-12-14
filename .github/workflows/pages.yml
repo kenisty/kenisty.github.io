@@ -27,7 +27,10 @@ jobs:
           gh release download sources --repo ${{ github.repository }} --pattern Kenisty-PC.zip
           unzip -q Kenisty-PC.zip
       - name: Split into a website
-        run: python3 split.py Kenisty/Kenisty.html _site
+        run: |
+          python3 patch.py Kenisty/Kenisty.html
+          python3 split.py Kenisty/Kenisty.html _site
+          python3 binary.py _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

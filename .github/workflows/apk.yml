@@ -1,0 +1,72 @@
+name: Build My Church APK
+
+# Builds the offline Android app (all books inside) and the offline PC folder,
+# from Kenisty-PC.zip in the "sources" release, and publishes both in a new release.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "patch.py"
+      - "split.py"
+      - "binary.py"
+      - "build_app.py"
+      - ".github/workflows/apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Get Kenisty-PC.zip from the sources release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download sources --repo ${{ github.repository }} --pattern Kenisty-PC.zip
+          unzip -q Kenisty-PC.zip
+          rm Kenisty-PC.zip
+
+      - name: Apply changes and prepare app files
+        run: |
+          set -e
+          python3 -m pip install --quiet pillow
+          python3 patch.py Kenisty/Kenisty.html
+          python3 split.py Kenisty/Kenisty.html _site
+          python3 binary.py _site
+          python3 build_app.py Kenisty _site
+
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Rename
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk MyChurch.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: كنيستى My Church v1.${{ github.run_number }}
+          body: |
+            Works fully offline — every book is inside.
+            - Android: download MyChurch.apk and open it on your phone to install.
+            - Computer: download Kenisty-PC.zip, unzip it, and run "Create Desktop Shortcut.bat" once (no internet needed).
+
+            This version: main screen without the background photo, larger date, faster and lighter reader.
+          files: |
+            MyChurch.apk
+            Kenisty-PC.zip
+          make_latest: true
