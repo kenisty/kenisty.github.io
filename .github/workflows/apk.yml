@@ -48,12 +48,22 @@ jobs:
           python3 binary.py _site
           python3 build_app.py Kenisty _site
 
+      - name: Signing key (always the same key, so updates install over the old app)
+        env:
+          APP_KEYSTORE: ${{ secrets.APP_KEYSTORE }}
+        run: |
+          if [ -z "$APP_KEYSTORE" ]; then echo "::error::Add the secret APP_KEYSTORE (Settings > Secrets and variables > Actions)"; exit 1; fi
+          KS_PASS="${APP_KEYSTORE%%:*}"; echo "::add-mask::$KS_PASS"
+          echo "${APP_KEYSTORE#*:}" | base64 -d > "$RUNNER_TEMP/kenisty.p12"
+          echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          echo "KS_FILE=$RUNNER_TEMP/kenisty.p12" >> "$GITHUB_ENV"
+
       - name: Build APK
         working-directory: android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon --stacktrace assembleRelease
 
       - name: Rename
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk MyChurch.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk MyChurch.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
