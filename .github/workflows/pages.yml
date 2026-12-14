@@ -1,0 +1,36 @@
+name: Publish site
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Kenisty-PC.zip from the sources release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download sources --repo ${{ github.repository }} --pattern Kenisty-PC.zip
+          unzip -q Kenisty-PC.zip
+      - name: Split into a website
+        run: python3 split.py Kenisty/Kenisty.html _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
