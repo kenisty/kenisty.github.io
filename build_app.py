@@ -14,6 +14,18 @@ W = A + '/assets/www'
 shutil.rmtree(W, ignore_errors=True)
 shutil.copytree(SITE, W, ignore=shutil.ignore_patterns('.nojekyll', '*.ico'))
 
+# pdf.js worker as its own file, not a 1 MB text block inside the page (less memory in the WebView)
+import re
+_ix = os.path.join(W, 'index.html'); _h = open(_ix, encoding='utf8').read()
+_m = re.search(r'<script id="pdfjs-worker" type="text/plain">(.*?)</script>\n?', _h, flags=re.S)
+if _m:
+    open(os.path.join(W, 'pdf.worker.min.js'), 'w', encoding='utf8').write(_m.group(1))
+    _h = _h.replace(_m.group(0), '', 1)
+    _old = "pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([$('#pdfjs-worker').textContent],{type:'text/javascript'}));"
+    assert _old in _h, 'worker line not found'
+    _h = _h.replace(_old, "pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';", 1)
+    open(_ix, 'w', encoding='utf8').write(_h)
+
 # ---------- icons: rounded square from the church photo ----------
 src = Image.open(os.path.join(KDIR, 'icon.png')).convert('RGB')
 s = min(src.size)
@@ -79,6 +91,10 @@ w(J + '/MainActivity.java', f'''
 package {PKG};
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.SharedPreferences;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
@@ -86,6 +102,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.RenderProcessGoneDetail;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -104,6 +124,20 @@ public class MainActivity extends Activity {{
     @Override
     protected void onCreate(Bundle b) {{
         super.onCreate(b);
+        final SharedPreferences sp = getSharedPreferences("crash", MODE_PRIVATE);
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {{
+            StringWriter sw = new StringWriter(); e.printStackTrace(new PrintWriter(sw));
+            sp.edit().putString("last", sw.toString()).commit();
+            android.os.Process.killProcess(android.os.Process.myPid()); System.exit(10);
+        }});
+        final String last = sp.getString("last", null);
+        if (last != null) {{
+            sp.edit().remove("last").apply();
+            new AlertDialog.Builder(this).setTitle("حدث خطأ في المرة السابقة")
+                .setMessage(last.length() > 2500 ? last.substring(0, 2500) : last)
+                .setPositiveButton("نسخ الرسالة", (d, i) -> ((ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("crash", last)))
+                .setNegativeButton("إغلاق", null).show();
+        }}
         Window w = getWindow();
         w.setStatusBarColor(Color.parseColor("#7d5a2a"));
         w.setNavigationBarColor(Color.parseColor("#fdf8ea"));
@@ -129,6 +163,16 @@ public class MainActivity extends Activity {{
                 return loader.shouldInterceptRequest(r.getUrl());
             }}
             @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {{
+                // the page ran out of memory: start the page again instead of closing the app
+                ViewGroup p = (ViewGroup) v.getParent(); if (p != null) p.removeView(v);
+                v.destroy(); if (v == web) web = null;
+                long now = System.currentTimeMillis();
+                if (now - sp.getLong("gone", 0) > 15000) {{ sp.edit().putLong("gone", now).apply(); recreate(); }}
+                else {{ sp.edit().putString("last", "WebView renderer stopped twice (out of memory?)").commit(); finish(); }}
+                return true;
+            }}
+            @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {{
                 Uri u = r.getUrl();
                 if (HOST.equals(u.getHost())) return false;
@@ -142,13 +186,13 @@ public class MainActivity extends Activity {{
         else web.loadUrl("https://" + HOST + "/assets/www/index.html");
     }}
 
-    @Override protected void onSaveInstanceState(Bundle o) {{ super.onSaveInstanceState(o); web.saveState(o); }}
-    @Override protected void onPause() {{ super.onPause(); web.onPause(); }}
-    @Override protected void onResume() {{ super.onResume(); web.onResume(); }}
+    @Override protected void onSaveInstanceState(Bundle o) {{ super.onSaveInstanceState(o); if (web != null) web.saveState(o); }}
+    @Override protected void onPause() {{ super.onPause(); if (web != null) web.onPause(); }}
+    @Override protected void onResume() {{ super.onResume(); if (web != null) web.onResume(); }}
 
     @Override
     public void onBackPressed() {{
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }}
 
     @Override
