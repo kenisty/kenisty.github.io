@@ -35,14 +35,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download sources --repo ${{ github.repository }} --pattern Kenisty-PC.zip
-          unzip -q Kenisty-PC.zip
-          rm Kenisty-PC.zip
+          gh release download sources --repo ${{ github.repository }} --pattern Kenisty-.PC.zip
+          unzip -q Kenisty-.PC.zip
+          rm Kenisty-.PC.zip
 
       - name: Apply changes and prepare app files
         run: |
           set -e
           python3 -m pip install --quiet pillow
+          sed -i "s/^NAME = .*/NAME = 'My Church'/" build_app.py
           python3 patch.py Kenisty/Kenisty.html
           python3 split.py Kenisty/Kenisty.html _site
           python3 binary.py _site
@@ -69,13 +70,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
-          name: كنيستى My Church v1.${{ github.run_number }}
+          name: My Church v1.${{ github.run_number }}
           body: |
             Works fully offline — every book is inside.
             - Android: download MyChurch.apk and open it on your phone to install.
             - Computer: download Kenisty-PC.zip, unzip it, and run "Create Desktop Shortcut.bat" once (no internet needed).
 
-            This version: main screen without the background photo, larger date, faster and lighter reader.
+            This version: every book made from the new Word files (fixed Arabic and Coptic fonts), page by page with the same page numbers and index links; the header stays on top and hides only in full screen; app name My Church.
           files: |
             MyChurch.apk
             Kenisty-PC.zip
