@@ -35,9 +35,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download sources --repo ${{ github.repository }} --pattern Kenisty-.PC.zip
-          unzip -q Kenisty-.PC.zip
-          rm Kenisty-.PC.zip
+          gh release download v1.5 --repo ${{ github.repository }} --pattern My.Church.PC.zip
+          unzip -q My.Church.PC.zip
+          rm My.Church.PC.zip
 
       - name: Apply changes and prepare app files
         run: |
@@ -76,7 +76,7 @@ jobs:
             - Android: download MyChurch.apk and open it on your phone to install.
             - Computer: download Kenisty-PC.zip, unzip it, and run "Create Desktop Shortcut.bat" once (no internet needed).
 
-            This version: every book made from the new Word files (fixed Arabic and Coptic fonts), page by page with the same page numbers and index links; the header stays on top and hides only in full screen; app name My Church.
+            This version: every book shown page by page from the new PDFs (exactly as printed), with the Word text view; ☰ menu in the header with the book list and each book's index; home screen fits without scrolling, new category pictures.
           files: |
             MyChurch.apk
             Kenisty-PC.zip
