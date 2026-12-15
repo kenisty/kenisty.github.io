@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.5 --repo ${{ github.repository }} --pattern My.Church.PC.zip
+          gh release download v1.6 --repo ${{ github.repository }} --pattern My.Church.PC.zip
           unzip -q My.Church.PC.zip
           rm My.Church.PC.zip
 
@@ -76,7 +76,7 @@ jobs:
             - Android: download MyChurch.apk and open it on your phone to install.
             - Computer: download Kenisty-PC.zip, unzip it, and run "Create Desktop Shortcut.bat" once (no internet needed).
 
-            This version: every book shown page by page from the new PDFs (exactly as printed), with the Word text view; ☰ menu in the header with the book list and each book's index; home screen fits without scrolling, new category pictures.
+            This version: every book shown page by page exactly as in the PDFs (same pages, index and links), with the Word text view; ☰ menu in the header with the book list and each book's index; home screen fits without scrolling; smaller download.
           files: |
             MyChurch.apk
             Kenisty-PC.zip
