@@ -24,8 +24,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download sources --repo ${{ github.repository }} --pattern Kenisty-PC.zip
-          unzip -q Kenisty-PC.zip
+          gh release download sources --repo ${{ github.repository }} --pattern Kenisty-.PC.zip
+          unzip -q Kenisty-.PC.zip
       - name: Split into a website
         run: |
           python3 patch.py Kenisty/Kenisty.html
