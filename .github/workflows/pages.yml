@@ -24,7 +24,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.5 --repo ${{ github.repository }} --pattern My.Church.PC.zip
+          gh release download v1.6 --repo ${{ github.repository }} --pattern My.Church.PC.zip
           unzip -q My.Church.PC.zip
       - name: Split into a website
         run: |
