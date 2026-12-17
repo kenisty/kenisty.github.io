@@ -24,8 +24,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.6 --repo ${{ github.repository }} --pattern My.Church.PC.zip
-          unzip -q My.Church.PC.zip
+          gh release download v1.7 --repo ${{ github.repository }} --pattern Kenisty-PC.zip --dir srczip
+          unzip -q srczip/Kenisty-PC.zip
+          rm -rf srczip
       - name: Split into a website
         run: |
           python3 patch.py Kenisty/Kenisty.html
