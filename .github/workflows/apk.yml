@@ -31,19 +31,21 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Get Kenisty-PC.zip from the sources release
+      - name: Get Kenisty-PC.zip (new version) from the v1.7 release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.6 --repo ${{ github.repository }} --pattern My.Church.PC.zip
-          unzip -q My.Church.PC.zip
-          rm My.Church.PC.zip
+          gh release download v1.7 --repo ${{ github.repository }} --pattern Kenisty-PC.zip --dir srczip
+          unzip -q srczip/Kenisty-PC.zip
+          rm -rf srczip
 
       - name: Apply changes and prepare app files
         run: |
           set -e
           python3 -m pip install --quiet pillow
           sed -i "s/^NAME = .*/NAME = 'My Church'/" build_app.py
+          python3 -c "import re;p='build_app.py';s=open(p).read();s=re.sub(r'versionName \"1\\.[^\"\\n]*\"','versionName \"2.0\"',s);open(p,'w').write(s)"
+          grep -n 'versionName' build_app.py
           python3 patch.py Kenisty/Kenisty.html
           python3 split.py Kenisty/Kenisty.html _site
           python3 binary.py _site
@@ -69,14 +71,14 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: My Church v1.${{ github.run_number }}
+          tag_name: v2.0
+          name: My Church v2.0
           body: |
             Works fully offline — every book is inside.
             - Android: download MyChurch.apk and open it on your phone to install.
             - Computer: download Kenisty-PC.zip, unzip it, and run "Create Desktop Shortcut.bat" once (no internet needed).
 
-            This version: every book shown page by page exactly as in the PDFs (same pages, index and links), with the Word text view; ☰ menu in the header with the book list and each book's index; home screen fits without scrolling; smaller download.
+            Version 2.0: no bottom bar; ⚙ settings panel from the left (PDF mode / text mode, colours, fonts, help) with search and bookmarks; ☰ menu shows the open category's picture; bigger floating button with labels (full screen, rotate, back, home), shown and hidden by a tap; rotating keeps the header.
           files: |
             MyChurch.apk
             Kenisty-PC.zip
