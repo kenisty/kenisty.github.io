@@ -17,6 +17,11 @@ def cut(m):
     ids.append(i)
     return ''
 s = re.sub(r'<script id="([^"]+)" type="application/octet-stream">(.*?)</script>\n?', cut, s, flags=re.S)
+if not ids:
+    sys.exit('no data scripts matched - check the <script id="..." type="application/octet-stream"> markup')
+left = [m for m in re.findall(r'<script\b[^>]*application/octet-stream[^>]*>', s) if 'pdfjs-worker' not in m]
+if left:
+    sys.exit('data scripts left inline (not cut): %d, first: %s' % (len(left), left[0][:80]))
 
 def rep(old, new):
     global s

@@ -1,7 +1,7 @@
 # Prepares the Android project (offline WebView app with every book inside)
 # and the offline PC folder (one HTML file + icon + desktop-shortcut maker).
 #   python3 build_app.py <patched Kenisty folder> <split site folder>
-import os, shutil, sys, zipfile
+import os, re, shutil, sys, zipfile
 from PIL import Image, ImageDraw
 
 KDIR, SITE = sys.argv[1], sys.argv[2]
@@ -15,16 +15,22 @@ shutil.rmtree(W, ignore_errors=True)
 shutil.copytree(SITE, W, ignore=shutil.ignore_patterns('.nojekyll', '*.ico'))
 
 # pdf.js worker as its own file, not a 1 MB text block inside the page (less memory in the WebView)
-import re
 _ix = os.path.join(W, 'index.html'); _h = open(_ix, encoding='utf8').read()
+if '"data/"+id+".b64"' in _h:
+    sys.exit('index.html still loads .b64 - run binary.py before build_app.py')
+_data = os.path.join(W, 'data')
+if not os.path.isdir(_data) or not any(f.endswith('.bin') for f in os.listdir(_data)):
+    sys.exit('no data/*.bin in site - run split.py then binary.py before build_app.py')
 _m = re.search(r'<script id="pdfjs-worker" type="text/plain">(.*?)</script>\n?', _h, flags=re.S)
-if _m:
-    open(os.path.join(W, 'pdf.worker.min.js'), 'w', encoding='utf8').write(_m.group(1))
-    _h = _h.replace(_m.group(0), '', 1)
-    _old = "pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([$('#pdfjs-worker').textContent],{type:'text/javascript'}));"
-    assert _old in _h, 'worker line not found'
-    _h = _h.replace(_old, "pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';", 1)
-    open(_ix, 'w', encoding='utf8').write(_h)
+if not _m:
+    sys.exit('pdfjs-worker script tag not found in index.html')
+open(os.path.join(W, 'pdf.worker.min.js'), 'w', encoding='utf8').write(_m.group(1))
+_h = _h.replace(_m.group(0), '', 1)
+_old = "pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([$('#pdfjs-worker').textContent],{type:'text/javascript'}));"
+if _old not in _h:
+    sys.exit('workerSrc line not found - patch.py version mismatch?')
+_h = _h.replace(_old, "pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';", 1)
+open(_ix, 'w', encoding='utf8').write(_h)
 
 # ---------- icons: rounded square from the church photo ----------
 src = Image.open(os.path.join(KDIR, 'icon.png')).convert('RGB')
@@ -242,9 +248,11 @@ public class MainActivity extends Activity {{
 # ---------- offline PC folder ----------
 D = 'pack/Kenisty'
 shutil.rmtree('pack', ignore_errors=True); os.makedirs(D)
-shutil.copy(os.path.join(KDIR, 'Kenisty.html'), D + '/Kenisty.html')
-shutil.copy(os.path.join(KDIR, 'Kenisty.ico'), D + '/Kenisty.ico')
-shutil.copy(os.path.join(KDIR, 'icon.png'), D + '/icon.png')
+for _f in ('Kenisty.html', 'Kenisty.ico', 'icon.png'):
+    _p = os.path.join(KDIR, _f)
+    if not os.path.isfile(_p):
+        sys.exit('missing ' + _p)
+    shutil.copy(_p, os.path.join(D, _f))
 bat = ['@echo off',
        'rem Creates a "My Church" shortcut on your Desktop that opens this offline copy.',
        'set "DIR=%~dp0"',
