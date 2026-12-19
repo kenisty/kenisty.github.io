@@ -1,0 +1,78 @@
+name: Build Church PDF APK
+
+# Church PDF (v3): PDF-only app beside My Church. Every book inside, from
+# Church-PDF-books.zip in the "pdf-books" release. APK only (no PC version).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "churchpdf/**"
+      - ".github/workflows/church-pdf.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP_VERSION: "3.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Get the books (Church-PDF-books.zip from the pdf-books release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download pdf-books --repo ${{ github.repository }} --pattern Church-PDF-books.zip --dir books
+
+      - name: Prepare the app (books, page numbers and indexes from the PDFs)
+        run: |
+          set -e
+          python3 -m pip install --quiet pymupdf pillow
+          python3 churchpdf/build.py books/Church-PDF-books.zip
+          rm -rf books
+
+      - name: Signing key (the same key as My Church)
+        env:
+          APP_KEYSTORE: ${{ secrets.APP_KEYSTORE }}
+        run: |
+          if [ -z "$APP_KEYSTORE" ]; then echo "::error::The secret APP_KEYSTORE is missing"; exit 1; fi
+          KS_PASS="${APP_KEYSTORE%%:*}"; echo "::add-mask::$KS_PASS"
+          echo "${APP_KEYSTORE#*:}" | base64 -d > "$RUNNER_TEMP/kenisty.p12"
+          echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          echo "KS_FILE=$RUNNER_TEMP/kenisty.p12" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon --stacktrace assembleRelease
+
+      - name: Rename
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk ChurchPDF.apk
+          ls -la ChurchPDF.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: church-pdf-v3.0
+          name: Church PDF v3.0
+          overwrite_files: true
+          make_latest: false
+          body: |
+            Church PDF — نسخة الـPDF من كنيستي (تطبيق منفصل يُثبَّت بجانب My Church)
+            - كل الكتب داخل التطبيق ويعمل بدون إنترنت.
+            - الكتب كما هي في ملفاتها تمامًا، وأرقام الصفحات والفهارس من ملفات الـPDF الجديدة.
+            - البحث في أسماء الكتب وعناوين الفهارس.
+            - تحميل الكتاب ومشاركته PDF، ومشاركة الصفحة كصورة أو كملف PDF.
+            للتثبيت: نزّل ChurchPDF.apk وافتحه على الموبايل.
+          files: ChurchPDF.apk
