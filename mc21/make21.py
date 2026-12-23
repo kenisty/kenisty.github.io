@@ -29,6 +29,28 @@ bad = [b for b in want if got.get(b) != want[b]]
 if bad or len(got) != len(want): sys.exit('pages differ from the checked ones: ' + ' '.join(bad))
 print('all', len(got), 'books are identical to the checked ones')
 
+# ---- drawings in black or grey (not photos) that must turn light in night mode ----
+def inv(b):
+    U = lambda p: json.loads(zlib.decompress(rd(p))); D = f'{ROOT}/data/{b}'; im = {}; tx = []
+    for x in glob.glob(D + '/*.z'):
+        z = U(x); im.update(z['im']); tx += z.get('p', []) + z.get('frames', [])
+    get = lambda n: Image.open(io.BytesIO(base64.b64decode(im[n].split(',')[1]) if n in im else rd(D + '/' + n)))
+    t = '\n'.join(tx); mk = {}; o = {}
+    for m in re.finditer(r'<mask id="([^"]+)">(.*?)</mask>', t, re.S):
+        q = re.search(r'@@([\d.a-z]+)@@', m[2])
+        if q: mk[m[1]] = q[1]
+    seen = set()
+    for m in re.finditer(r'(?:<g mask="url\(#([^)]+)\)">\s*)?(?:<g transform="[^"]*">\s*)?<image [^>]*@@([\d.]+(?:png|jpg))@@', re.sub(r'<mask.*?</mask>', '', t, flags=re.S)):
+        a, n = mk.get(m[1]), m[2]
+        if (a, n) in seen: continue
+        seen.add((a, n)); c = get(n).convert('RGBA'); q = np.asarray(c).astype(int); al = q[..., 3] / 255
+        if a:
+            k = get(a).convert('L'); k = k.resize(c.size) if k.size != c.size else k; al = al * np.asarray(k) / 255
+        on = al > .4
+        if on.sum() < 12: continue
+        p = q[on][:, :3]; M = p.max(1); sat = float(((M - p.min(1)) / np.maximum(M, 1) * (M > 40)).mean())
+        if sat < .12 and ((M < 70).mean() > .8 or ((M < 70) | (M > 200)).mean() > .82): o[n] = 1
+    return o
 # ---- list of books ----
 old = json.load(open(os.path.join(HERE, '..', 'churchpdf', 'cats.json'), encoding='utf8'))
 pdfs = sorted(glob.glob(BOOKS + '/*/*/*.pdf')); dirs = sorted({p.split('/')[-2] for p in pdfs})
@@ -38,6 +60,8 @@ for k, p in enumerate(pdfs):
     o = io.BytesIO(); im.save(o, 'JPEG', quality=74, optimize=True)
     toc = [[min(max(x[0], 1), 3), re.sub(r'\s+', ' ', x[1]).strip(), x[2] - 1] for x in pymupdf.open(p).get_toc() if x[1].strip() and x[2] >= 1]
     books.append({'id': 'b%03d' % k, 'title': clean(os.path.basename(p)[:-4]), 'cat': dirs.index(p.split('/')[-2]), 'pages': len(d), 'cover': 'data:image/jpeg;base64,' + b64(o.getvalue()), 'toc': toc})
+    e = inv('b%03d' % k)
+    if e: books[-1]['nv'] = e
 assert len(books) == len(ids)
 meta = json.dumps({'cats': cats, 'books': books}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 html = open(os.path.join(HERE, 'app.html'), encoding='utf8').read(); assert html.count('__META__') == 1
