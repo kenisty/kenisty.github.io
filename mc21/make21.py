@@ -1,7 +1,7 @@
 # My Church 2.1 - makes the site, the Android project and the offline PC folder
 #   python3 mc21/make21.py BOOKS_DIR OUT_DIR
 import sys, os, re, io, json, glob, base64, shutil, zlib, hashlib, zipfile
-import pypdfium2 as P, pymupdf
+import numpy as np, pypdfium2 as P, pymupdf
 from PIL import Image, ImageDraw
 pymupdf.TOOLS.mupdf_display_errors(False)
 HERE = os.path.dirname(os.path.abspath(__file__)); BOOKS, ROOT = sys.argv[1:3]
@@ -12,12 +12,16 @@ rd = lambda p: open(p, 'rb').read()
 clean = lambda s: re.sub(r'^\s*\d+\s*[_\-. ]*', '', s).strip()
 
 # ---- the pages must be exactly the ones that were compared with the PDFs ----
+def pix(m):                                   # small pictures count by their pixels, not by how they were packed
+    im = Image.open(io.BytesIO(base64.b64decode(m[1]))); q = np.asarray(im.convert('RGBA')).copy(); q[q[..., 3] == 0] = 0
+    return b'px:' + hashlib.sha256(repr(q.shape).encode() + q.tobytes()).hexdigest().encode()
 def digest(b):
     h = hashlib.sha256()
     for x in sorted(glob.glob(f'{ROOT}/data/{b}/*')):
-        d = rd(x); h.update(os.path.basename(x).encode()); h.update(zlib.decompress(d) if x.endswith('.z') else d)
+        d = rd(x); h.update(os.path.basename(x).encode())
+        h.update(re.sub(rb'data:image/(?:png|webp);base64,([A-Za-z0-9+/=]+)', pix, json.dumps(json.loads(zlib.decompress(d)), sort_keys=True).encode()) if x.endswith('.z') else d if x.endswith('jpg') else pix((b'', base64.b64encode(d))))
     return h.hexdigest()
-ids = sorted(os.listdir(ROOT + '/data')); got = {b: digest(b) for b in ids}
+ids = sorted(os.listdir(ROOT + '/data')); got = dict(zip(ids, __import__('multiprocessing').Pool().map(digest, ids)))
 if '--manifest' in sys.argv:
     json.dump(got, open(os.path.join(HERE, 'manifest.json'), 'w'), indent=0); print('manifest', len(got)); sys.exit()
 want = json.load(open(os.path.join(HERE, 'manifest.json')))
