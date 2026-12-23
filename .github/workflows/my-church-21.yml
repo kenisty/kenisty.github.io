@@ -44,7 +44,7 @@ jobs:
 
       - name: Prepare every page
         run: |
-          python3 -m pip install --quiet numpy==2.5.3 opencv-python-headless==5.0.0.93 pypdfium2==5.15.2 pymupdf==2.3 pillow==13.0.0.post1
+          python3 -m pip install --quiet numpy==2.5.3 opencv-python-headless==5.0.0.93 pypdfium2==5.15.2 pymupdf==2.3 pillow==13.0.0
           BOOKS=books python3 mc21/build21.py out | cut -c1-90
 
       - name: Check the pages, make the app and the PC folder
