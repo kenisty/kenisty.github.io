@@ -1,7 +1,8 @@
 name: Build My Church 2.2 (compatible)
 
 # My Church 2.2: the same pages as 2.1, for more phones (Android 5 and newer).
-# Takes the finished pages from the v2.1 release, so nothing in the books changes.
+# Takes the finished pages from the v2.1 release; only السنكسار is made again, from its new PDF
+# (08_.pdf in the "pdf-books" release).
 on:
   workflow_dispatch:
   push:
@@ -17,6 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -34,10 +38,12 @@ jobs:
           mkdir -p android/app/src/main
           unzip -q old/MyChurch.apk 'assets/www/*' -d android/app/src/main
           rm -rf old
+          gh release download pdf-books --repo ${{ github.repository }} --pattern 08_.pdf --dir new
+          mkdir -p 'new/books/02 القداس' && mv new/08_.pdf 'new/books/02 القداس/08_السنكسار.pdf'
 
       - name: Make the app work on older phones
         run: |
-          python3 -m pip install --quiet pillow
+          python3 -m pip install --quiet numpy==2.5.3 opencv-python-headless==5.0.0.93 pypdfium2==5.15.2 pymupdf==2.3 pillow==13.0.0
           cat > compat.py <<'PY'
           import re, os
           from PIL import Image, ImageDraw
@@ -45,8 +51,64 @@ jobs:
           def once(s, a, b):
               assert s.count(a) == 1, (s.count(a), a[:70]); return s.replace(a, b)
 
+          # ---- السنكسار: new pages from the new PDF ----
+          import sys, json, glob, shutil, zipfile, base64, io, zlib
+          sys.argv = ['build21', 'new/out']; sys.path.insert(0, 'mc21'); os.makedirs('new/out/data', exist_ok=True)
+          import build21
+          PDF = glob.glob('new/books/*/*.pdf')[0]
+          r = build21.one(('b010', PDF, False)); assert r['pages'] == 972, r['pages']
+          m = open('mc21/make21.py', encoding='utf8').read()
+          k = {'ROOT': 'new/out'}
+          exec('import os, re, io, json, glob, base64, zlib, hashlib\nimport numpy as np, pypdfium2 as P\nfrom PIL import Image\nrd = lambda p: open(p, "rb").read()\n'
+               + m[m.index('def pix(m):'):m.index('ids = sorted(')] + m[m.index('def inv(b):'):m.index('# ---- list of books ----')], k)
+          assert k['digest']('b010') == '8ed386c3d17bc5f9d15627840ef988995c5bd6abd2b96bc902788dfa21d48435', 'the pages differ from the checked ones'
+          d = k['P'].PdfDocument(PDF); im = d[0].render(scale=170 / d[0].get_size()[0]).to_pil().convert('RGB')
+          o = io.BytesIO(); im.save(o, 'JPEG', quality=74, optimize=True)
+          BOOK = {'pages': r['pages'], 'toc': r['toc'], 'cover': 'data:image/jpeg;base64,' + base64.b64encode(o.getvalue()).decode()}
+          NV = k['inv']('b010')
+          def meta(s):
+              q = re.search(r'(<script id="meta" type="application/json">)(.*?)(</script>)', s, re.S); j = json.loads(q[2])
+              b = next(x for x in j['books'] if x['id'] == 'b010'); assert b['title'] == 'السنكسار'
+              b.update(BOOK); b.pop('nv', None)
+              if NV: b['nv'] = NV
+              return s[:q.start(2)] + json.dumps(j, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + s[q.end(2):]
+          shutil.rmtree(A + '/assets/www/data/b010'); shutil.copytree('new/out/data/b010', A + '/assets/www/data/b010')
+
           # ---- the page: older browsers inside old phones ----
-          p = A + '/assets/www/index.html'; s = open(p, encoding='utf8').read()
+          p = A + '/assets/www/index.html'; s = meta(open(p, encoding='utf8').read())
+          # ---- speed: the page you look at is drawn first, one page at a time; pages flying past are skipped ----
+          def speed(s):
+              s = once(s, "e.isIntersecting?renderPage(i):unrender(i)}),{root:$('#rv'),rootMargin:'100% 0px'});", "if(e.isIntersecting){Q.add(i);pump()}else{Q.delete(i);unrender(i)}}),{root:$('#rv'),rootMargin:'100% 0px'});")
+              s = once(s, "async function renderPage(i){if(!R||!R.head||R.on.has(i))return;", """const Q=new Set();let qOn=false,qTop=0,qT=0,qDir=1;
+              function pump(){if(!qOn&&Q.size){qOn=true;qTop=$('#rv').scrollTop;qT=performance.now();requestAnimationFrame(pumpStep)}}
+              function pumpStep(){qOn=false;if(!R||!R.head||!R.els.length){Q.clear();return}
+                const rv=$('#rv'),y=rv.scrollTop,t=performance.now(),v=(y-qTop)/Math.max(1,t-qT);if(y!==qTop)qDir=y>qTop?1:-1;
+                if(Math.abs(v)>rv.clientHeight/110){pump();return}
+                const c=curPage();let b=-1,bd=1e9;Q.forEach(i=>{const d=Math.abs(i-c)*2+((i-c)*qDir<0?1:0);if(d<bd){bd=d;b=i}});
+                if(b<0)return;Q.delete(b);const r=R;
+                renderPage(b).then(()=>{if(R!==r)return;if(Q.size)pump();else{const h=r.head,k=(c/h.ch|0)+qDir;if(k>=0&&k*h.ch<r.n)chunk(k).catch(()=>{})}})}
+              async function renderPage(i){if(!R||!R.head||R.on.has(i))return;""")
+              s = once(s, "function closeBook(){if(!R)return;", "function closeBook(){Q.clear();if(!R)return;")
+              s = once(s, "const freeCv=el=>el.querySelectorAll('svg,a.lk')", "const freeCv=el=>el.querySelectorAll(':scope>svg,:scope>a.lk')")
+              # settings panel: smaller top part (tabs on one line, the three page buttons side by side)
+              s = once(s, '.acts button:active{background:var(--sand2)}', '.acts button:active{background:var(--sand2)}'
+                  '.sdt button{flex-direction:row;justify-content:center;padding:8px 2px 6px;gap:5px}.sdt button b{font-size:15px}'
+                  '#sdP-set>.cap:first-child{margin-top:8px;margin-bottom:5px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+                  '#sdP-set>.cap:first-child+.card{padding-top:0;padding-bottom:0}'
+                  '#sdP-set .acts{grid-template-columns:repeat(3,1fr);grid-gap:6px;gap:6px;padding:7px 0}'
+                  '#sdP-set .acts button{flex-direction:column;justify-content:center;gap:1px;padding:5px 2px;font-size:12.5px;line-height:1.3;text-align:center;border-radius:10px}'
+                  '#sdP-set .acts button b{font-size:17px;line-height:1.25}')
+              s = once(s, "?'إزالة هذه الصفحة من المحفوظات':'حفظ هذه الصفحة')+'</button>'", "?'إزالة الحفظ':'حفظ الصفحة')+'</button>'")
+              s = once(s, '</b>مشاركة الصفحة كصورة</button>', '</b>مشاركة صورة</button>')
+              s = once(s, '</b>مشاركة الصفحة كملف PDF</button>', '</b>مشاركة PDF</button>')
+              # settings icon: drawn, so it looks the same on every phone
+              GEAR = '<svg class="gi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" fill-rule="evenodd" d="M9.89 4.39L10.21 1.55L13.79 1.55L14.11 4.39L15.89 5.13L18.12 3.34L20.66 5.88L18.87 8.11L19.61 9.89L22.45 10.21L22.45 13.79L19.61 14.11L18.87 15.89L20.66 18.12L18.12 20.66L15.89 18.87L14.11 19.61L13.79 22.45L10.21 22.45L9.89 19.61L8.11 18.87L5.88 20.66L3.34 18.12L5.13 15.89L4.39 14.11L1.55 13.79L1.55 10.21L4.39 9.89L5.13 8.11L3.34 5.88L5.88 3.34L8.11 5.13ZM12 8.3a3.7 3.7 0 1 0 0 7.4a3.7 3.7 0 1 0 0-7.4Z"/></svg>'
+              s = once(s, '<button class="ib" id="bSet" title="الإعدادات">⚙</button>', '<button class="ib" id="bSet" title="الإعدادات">⚙</button>'.replace('⚙', GEAR))
+              s = once(s, 'data-a="set"><button>⚙</button>', 'data-a="set"><button>' + GEAR + '</button>')
+              s = once(s, '<button data-t="set"><b>⚙</b>', '<button data-t="set"><b>' + GEAR + '</b>')
+              s = once(s, '.sdt button.on{color:var(--brown);', '.gi{width:1.15em;height:1.15em;display:block}#bSet .gi,#fab .gi{width:27px;height:27px;margin:auto}.sdt button.on{color:var(--brown);')
+              return s
+          s = speed(s)
           def css(m):
               c = m[2]
               def inset(k):
@@ -75,6 +137,16 @@ jobs:
           i = s.lower().rindex('</head>', 0, s.index('window.AndroidApp')); s = s[:i] + early + s[i:]
           open(p, 'w', encoding='utf8').write(s)
 
+          # ---- the offline PC folder: same new book, same faster reading ----
+          with zipfile.ZipFile('MyChurch-PC.zip') as z: z.extractall('.')
+          q = 'My Church/My Church.html'; h = speed(meta(open(q, encoding='utf8').read()))
+          h, n = re.subn(r'<script type="text/plain" id="z-b010-[^"]*">[^<]*</script>\n', '', h); assert n > 10
+          new = ''.join('<script type="text/plain" id="z-b010-%s">%s</script>\n' % (os.path.basename(x), base64.b64encode(open(x, 'rb').read()).decode()) for x in sorted(glob.glob('new/out/data/b010/*')))
+          at = h.index('<script type="text/plain" id="z-b011-'); open(q, 'w', encoding='utf8').write(h[:at] + new + h[at:])
+          os.remove('MyChurch-PC.zip')
+          with zipfile.ZipFile('MyChurch-PC.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+              for x in sorted(os.listdir('My Church')): z.write('My Church/' + x, 'My Church/' + x)
+
           # ---- icons ----
           src = Image.open('churchpdf/icon.png').convert('RGB')
           q = min(src.size); src = src.crop(((src.width - q) // 2, (src.height - q) // 2, (src.width + q) // 2, (src.height + q) // 2))
@@ -87,7 +159,6 @@ jobs:
               icon(px).save(f'{A}/res/mipmap-{dn}/ic_launcher.png'); icon(px, .5).save(f'{A}/res/mipmap-{dn}/ic_launcher_round.png')
 
           # ---- the Android project (same one as 2.1) ----
-          m = open('mc21/make21.py', encoding='utf8').read()
           a = m.index('def w(p, t):'); b = m.index("w(A + '/java/'")
           g = m[a:b]
           g = once(g, 'minSdk 24', 'minSdk 21')
@@ -155,10 +226,11 @@ jobs:
           body: |
             نسخة متوافقة مع موبايلات أكثر (تجريبية)
             - تعمل على أندرويد 5 وما بعده (كانت 7 وما بعده).
-            - نفس الكتب والصفحات كما في 2.1 بدون أي تغيير.
+            - السنكسار: النسخة الجديدة (972 صفحة). باقي الكتب كما في 2.1 بدون أي تغيير.
+            - تصفُّح أسرع وأنعم، خصوصًا في الكتب الكبيرة.
             - للموبايل: نزّل MyChurch.apk وافتحه. يُثبَّت فوق النسخ من 1.5 إلى 2.1.
             - إذا كانت النسخة 1.1 على الموبايل، احذفها أولاً.
-            - للكمبيوتر: MyChurch-PC.zip (نفس نسخة 2.1).
+            - للكمبيوتر: MyChurch-PC.zip (فك الضغط ثم افتح Create desktop shortcut.bat مرة واحدة).
           files: |
             MyChurch.apk
             MyChurch-PC.zip
