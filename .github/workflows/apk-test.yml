@@ -1,0 +1,120 @@
+name: Test My Church APK on an Android phone emulator
+
+# Only a test: installs the published APKs, taps through them and saves screenshots in this branch.
+on:
+  push:
+    branches: [apk-test]
+    paths: [".github/workflows/apk-test.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { api: 34, target: google_apis, arch: x86_64, profile: pixel_5 }
+          - { api: 29, target: google_apis, arch: x86, profile: pixel_2 }
+          - { api: 23, target: google_apis, arch: x86_64, profile: Nexus 5 }
+    steps:
+      - name: Get the published APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v2.2 --repo ${{ github.repository }} --pattern MyChurch.apk --output old.apk
+          gh release download v2.3 --repo ${{ github.repository }} --pattern MyChurch.apk --output new.apk
+          sha256sum *.apk
+          cat > t.py <<'PY'
+          import subprocess as S, time, re, os, sys
+          import xml.etree.ElementTree as E
+          API = int(sys.argv[1]); O = f'out/api{API}'; os.makedirs(O, exist_ok=True); P = 'io.github.kenisty.church'; LOG = open(O + '/log.txt', 'w'); N = [0]
+          def sh(c, t=120):
+              try: r = S.run(['adb', 'shell', c], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode('utf8', 'replace').strip()
+              except Exception as e: return 'ERR ' + repr(e)[:200]
+          def say(*a): m = ' '.join(map(str, a)); print(m, flush=True); LOG.write(m + '\n'); LOG.flush()
+          def top():
+              m = re.findall(r'(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*?\s(\S+/\S+)', sh('dumpsys activity activities')); return m[0] if m else '?'
+          def shot(n):
+              N[0] += 1; f = f'{O}/{N[0]:02d}_{n}.png'
+              open(f, 'wb').write(S.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=60).stdout); say('shot', f, '| on screen:', top(), '| pid', sh('pidof ' + P) or 'none')
+          def nodes():
+              for _ in range(4):
+                  sh('rm -f /sdcard/u.xml'); sh('uiautomator dump /sdcard/u.xml'); x = sh('cat /sdcard/u.xml')
+                  if '<hierarchy' in x:
+                      try: return [n for n in E.fromstring(x[x.index('<?xml'):x.rindex('>') + 1]).iter('node')]
+                      except Exception as e: say('xml', repr(e)[:80])
+                  time.sleep(2)
+              return []
+          def tap(txt, which=0, wait=3):
+              L = []
+              for n in nodes():
+                  if txt in (n.get('text') or '') or txt in (n.get('content-desc') or ''):
+                      a, b, c, d = map(int, re.findall(r'-?\d+', n.get('bounds')))
+                      if c > a and d > b: L.append(((a + c) // 2, (b + d) // 2, c - a, d - b))
+              if not L: say('NOT FOUND', txt); return False
+              x = L[which] if -len(L) <= which < len(L) else L[0]; say('tap', txt, L, '->', x[:2]); sh(f'input tap {x[0]} {x[1]}'); time.sleep(wait); return True
+          def inst(f):
+              r = S.run(['adb', 'install', '-r', f], capture_output=True, timeout=600); m = (r.stdout + r.stderr).decode().strip(); say('INSTALL', f, '->', m[-200:]); return 'Success' in m
+          def launch(w=9): sh(f'am start -n {P}/.MainActivity'); time.sleep(w)
+          back = lambda w=2: (sh('input keyevent 4'), time.sleep(w))
+          say('Android', sh('getprop ro.build.version.release'), sh('wm size'), sh('wm density'), '| webview', re.findall(r'versionName=(\S+)', sh('dumpsys package com.google.android.webview') + sh('dumpsys package com.android.webview'))[:2])
+          sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put secure immersive_mode_confirmations confirmed; logcat -c')
+          inst('old.apk'); launch(); shot('v2.2'); sh('am force-stop ' + P)
+          ok = inst('new.apk'); say('version', re.findall(r'version(?:Name|Code)=\S+', sh('dumpsys package ' + P))[:2]); launch(12); shot('home')
+          if API >= 26 and ok:
+              tap('القداس'); shot('category'); tap('السنكسار', 0, 6); shot('book')
+              w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
+              for _ in range(5): sh(f'input swipe {w//2} {h*3//4} {w//2} {h//4} 200')
+              time.sleep(3); shot('book_scrolled'); sh(f'input tap {w*2//3} {h//2}'); time.sleep(2); shot('book_buttons')
+              tap('ألحان بالهزات', 0, 8); shot('alhan_from_header')
+              tap('Cross', 0, 10); shot('alhan_book')
+              tap('My Church', 0, 5); shot('back_in_church_same_page')
+              sh(f'input tap {w*2//3} {h//2}'); time.sleep(2)
+              tap('ألحان بالهزات', -1, 6); shot('alhan_again_same_page')
+              back(4); shot('alhan_after_back1'); back(4); shot('after_back2'); back(4); shot('after_back3'); back(4); shot('after_back4'); back(4); shot('after_back5')
+              launch(8); shot('reopened'); tap('الإعدادات', 0, 3); shot('settings')
+              for _ in range(6): sh(f'input swipe {w//3} {h*4//5} {w//3} {h//5} 150')
+              time.sleep(2); shot('settings_bottom'); back(2)
+              for k in range(8):
+                  sh(f'am start -n {P}/.MainActivity'); time.sleep(2); tap('ألحان بالهزات', 0, 2); tap('My Church', 0, 2)
+              shot('after_8_switches')
+          say('memory', re.findall(r'TOTAL[^\n]*', sh('dumpsys meminfo ' + P))[:2])
+          lc = sh('logcat -d -v brief', 120); open(O + '/logcat.txt', 'w').write('\n'.join(l for l in lc.split('\n') if re.search(r'AndroidRuntime|kenisty|chromium|FATAL|DEBUG|ActivityManager.*(kill|died|ANR)|WebView', l))[-300000:])
+          bad = [l for l in lc.split('\n') if re.search(r'FATAL EXCEPTION|ANR in io\.github\.kenisty|Fatal signal|Uncaught', l)]; say('CRASHES', len(bad), bad[:6])
+          PY
+
+      - name: Allow the fast emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Run on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
+          ram-size: 3072M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 t.py ${{ matrix.api }}
+
+      - name: Save the screenshots in this branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out && cd out && mkdir -p api${{ matrix.api }} && date > api${{ matrix.api }}/done.txt && cd ..
+          git clone -q --depth 1 --branch apk-test https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }} b
+          for i in 1 2 3 4 5 6; do
+            cd b && git pull -q --rebase; rm -rf results/api${{ matrix.api }}; mkdir -p results; cp -r ../out/api${{ matrix.api }} results/
+            git add -A results && git -c user.name=apk-test -c user.email=apk-test@users.noreply.github.com commit -qm "Test results: Android API ${{ matrix.api }}"
+            git push -q && break; git reset -q --hard HEAD~1; cd ..; sleep 7
+          done
