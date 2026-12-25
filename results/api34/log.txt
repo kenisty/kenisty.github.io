@@ -1,50 +1,22 @@
 Android 14 Physical size: 1080x2340 Physical density: 440 | webview ['113.0.5672.136', '113.0.5672.136']
-INSTALL old.apk -> Performing Streamed Install
-Success
-shot out/api34/01_v2.2.png | on screen: io.github.kenisty.church/.MainActivity | pid 3776
 INSTALL new.apk -> Performing Streamed Install
 Success
-version ['versionCode=2304', 'versionName=2.3']
-shot out/api34/02_home.png | on screen: io.github.kenisty.church/.MainActivity | pid 4748
-tap القداس [(540, 897, 1032, 374)] -> (540, 897)
-shot out/api34/03_category.png | on screen: io.github.kenisty.church/.MainActivity | pid 4748
-NOT FOUND السنكسار
-shot out/api34/04_book.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid none
-shot out/api34/05_book_scrolled.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid none
-shot out/api34/06_book_buttons.png | on screen: com.google.android.documentsui/com.android.documentsui.files.FilesActivity | pid none
+shot out/api34/01_v23_home.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
+shot out/api34/02_v23_category.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
+shot out/api34/03_v23_book.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
+shot out/api34/04_v23_scrolled.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
 NOT FOUND ألحان بالهزات
-shot out/api34/07_alhan_from_header.png | on screen: com.google.android.documentsui/com.android.documentsui.files.FilesActivity | pid none
+shot out/api34/05_v23_alhan_by_header.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
 NOT FOUND Cross
-shot out/api34/08_alhan_book.png | on screen: com.google.android.documentsui/com.android.documentsui.files.FilesActivity | pid none
-NOT FOUND My Church
-shot out/api34/09_back_in_church_same_page.png | on screen: com.google.android.documentsui/com.android.documentsui.files.FilesActivity | pid none
-NOT FOUND ألحان بالهزات
-shot out/api34/10_alhan_again_same_page.png | on screen: com.google.android.documentsui/com.android.documentsui.files.FilesActivity | pid none
-shot out/api34/11_alhan_after_back1.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid none
-shot out/api34/12_after_back2.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid none
-shot out/api34/13_after_back3.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid none
-shot out/api34/14_after_back4.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid none
-shot out/api34/15_after_back5.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid none
-shot out/api34/16_reopened.png | on screen: io.github.kenisty.church/.MainActivity | pid 6444
-NOT FOUND الإعدادات
-shot out/api34/17_settings.png | on screen: io.github.kenisty.church/.MainActivity | pid 6444
-shot out/api34/18_settings_bottom.png | on screen: io.github.kenisty.church/.MainActivity | pid 6444
-tap ألحان بالهزات [(789, 218, 94, 116)] -> (789, 218)
-tap My Church [(907, 192, 77, 80)] -> (907, 192)
-tap ألحان بالهزات [(789, 218, 94, 116)] -> (789, 218)
-tap My Church [(907, 192, 77, 80)] -> (907, 192)
-tap ألحان بالهزات [(789, 218, 94, 116)] -> (789, 218)
-tap My Church [(907, 192, 77, 80)] -> (907, 192)
-tap ألحان بالهزات [(789, 218, 94, 116)] -> (789, 218)
-tap My Church [(907, 192, 77, 80)] -> (907, 192)
-tap ألحان بالهزات [(789, 218, 94, 116)] -> (789, 218)
-tap My Church [(907, 192, 77, 80)] -> (907, 192)
-tap ألحان بالهزات [(789, 218, 94, 116)] -> (789, 218)
-tap My Church [(907, 192, 77, 80)] -> (907, 192)
-tap ألحان بالهزات [(789, 218, 94, 116)] -> (789, 218)
-tap My Church [(907, 192, 77, 80)] -> (907, 192)
-tap ألحان بالهزات [(789, 218, 94, 116)] -> (789, 218)
-tap My Church [(907, 192, 77, 80)] -> (907, 192)
-shot out/api34/19_after_8_switches.png | on screen: io.github.kenisty.church/.MainActivity | pid 6444
-memory ['TOTAL    73190    40504    11460      218   206064    36535    26954     5692', 'TOTAL PSS:    73190            TOTAL RSS:   206064       TOTAL SWAP PSS:      218']
+shot out/api34/06_v23_alhan_book.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
+tap My Church [(540, 1206, 1080, 2140)] -> (540, 1206)
+shot out/api34/07_v23_church_again.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
+tap ألحان بالهزات [(619, 218, 91, 116)] -> (619, 218)
+shot out/api34/08_v23_alhan_again.png | on screen: io.github.kenisty.church/.AlhanActivity | pid 5663
+shot out/api34/09_v23_alhan_home.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
+shot out/api34/10_v23_church_by_floating.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
+shot out/api34/11_v23_alhan_by_floating.png | on screen: io.github.kenisty.church/.AlhanActivity | pid 5663
+shot out/api34/12_v23_after_6_fast_switches.png | on screen: io.github.kenisty.church/.MainActivity | pid 5663
+v23 PROBLEMS 0 []
+memory []
 CRASHES 0 []
