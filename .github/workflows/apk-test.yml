@@ -29,6 +29,14 @@ jobs:
           gh release download v2.2 --repo ${{ github.repository }} --pattern MyChurch.apk --output old.apk
           gh release download v2.3 --repo ${{ github.repository }} --pattern MyChurch.apk --output new.apk
           sha256sum *.apk
+          # the same 2.3 with the corrected PDF viewer, signed with a throw-away key only for this test
+          npm pack pdfjs-dist@3.11.174 --silent && mkdir p && tar xzf pdfjs-dist-3.11.174.tgz -C p && mkdir -p assets/www/alhan/lib
+          for f in pdf.min pdf.worker.min; do npx --yes esbuild@0.25.0 p/package/legacy/build/$f.js --target=chrome61 --format=iife --minify '--banner:js=typeof globalThis=="undefined"&&(self.globalThis=self);' --outfile=assets/www/alhan/lib/$f.js; done
+          cp new.apk f.apk && zip -qd f.apk 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF' || true
+          zip -q f.apk assets/www/alhan/lib/*.js
+          T=$(ls -d $ANDROID_HOME/build-tools/* | tail -1); $T/zipalign -f 4 f.apk fixed.apk
+          keytool -genkeypair -keystore k.jks -storepass android -alias a -dname CN=test -keyalg RSA -validity 30 2>/dev/null
+          $T/apksigner sign --ks k.jks --ks-pass pass:android --min-sdk-version 21 fixed.apk && rm f.apk
           cat > t.py <<'PY'
           import subprocess as S, time, re, os, sys
           import xml.etree.ElementTree as E
@@ -64,25 +72,25 @@ jobs:
           back = lambda w=2: (sh('input keyevent 4'), time.sleep(w))
           say('Android', sh('getprop ro.build.version.release'), sh('wm size'), sh('wm density'), '| webview', re.findall(r'versionName=(\S+)', sh('dumpsys package com.google.android.webview') + sh('dumpsys package com.android.webview'))[:2])
           sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0; settings put secure immersive_mode_confirmations confirmed; logcat -c')
-          inst('old.apk'); launch(); shot('v2.2'); sh('am force-stop ' + P)
-          ok = inst('new.apk'); say('version', re.findall(r'version(?:Name|Code)=\S+', sh('dumpsys package ' + P))[:2]); launch(12); shot('home')
-          if API >= 26 and ok:
-              tap('القداس'); shot('category'); tap('السنكسار', 0, 6); shot('book')
-              w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
-              for _ in range(5): sh(f'input swipe {w//2} {h*3//4} {w//2} {h//4} 200')
-              time.sleep(3); shot('book_scrolled'); sh(f'input tap {w*2//3} {h//2}'); time.sleep(2); shot('book_buttons')
-              tap('ألحان بالهزات', 0, 8); shot('alhan_from_header')
-              tap('Cross', 0, 10); shot('alhan_book')
-              tap('My Church', 0, 5); shot('back_in_church_same_page')
-              sh(f'input tap {w*2//3} {h//2}'); time.sleep(2)
-              tap('ألحان بالهزات', -1, 6); shot('alhan_again_same_page')
-              back(4); shot('alhan_after_back1'); back(4); shot('after_back2'); back(4); shot('after_back3'); back(4); shot('after_back4'); back(4); shot('after_back5')
-              launch(8); shot('reopened'); tap('الإعدادات', 0, 3); shot('settings')
-              for _ in range(6): sh(f'input swipe {w//3} {h*4//5} {w//3} {h//5} 150')
-              time.sleep(2); shot('settings_bottom'); back(2)
-              for k in range(8):
-                  sh(f'am start -n {P}/.MainActivity'); time.sleep(2); tap('ألحان بالهزات', 0, 2); tap('My Church', 0, 2)
-              shot('after_8_switches')
+          time.sleep(75 if API >= 30 else 10)   # Google services update themselves after the first start
+          W, H = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
+          def at(x, y, w=3): sh(f'input tap {int(W*x)} {int(H*y)}'); time.sleep(w)
+          TG = (.067, .446) if API >= 30 else (.063, .417)
+          def run(tag):
+              sh('logcat -c'); launch(14); shot(tag + '_home'); at(.5, .37); shot(tag + '_category'); at(.5, .48, 7); shot(tag + '_book')
+              for _ in range(3): sh(f'input swipe {W//2} {H*3//4} {W//2} {H//4} 250')
+              time.sleep(3); shot(tag + '_scrolled')
+              tap('ألحان بالهزات', 0, 9); shot(tag + '_alhan_by_header')
+              tap('Cross', 0, 12) or at(.5, .5, 12); shot(tag + '_alhan_book')
+              tap('My Church', -1, 5); shot(tag + '_church_again'); 
+              tap('ألحان بالهزات', 0, 6); shot(tag + '_alhan_again')
+              back(4); shot(tag + '_alhan_home'); at(*TG, 5); shot(tag + '_church_by_floating'); at(*TG, 5); shot(tag + '_alhan_by_floating')
+              for k in range(6): at(*TG, 1.5)
+              shot(tag + '_after_6_fast_switches')
+              lc = sh('logcat -d -v brief', 120); bad = [l for l in lc.split('\n') if re.search(r'FATAL EXCEPTION|ANR in io|Fatal signal|Uncaught', l) or (P in l and re.search('Killing|has died', l))]; say(tag, 'PROBLEMS', len(bad), [b[:300] for b in bad[:6]])
+          if inst('new.apk'): run('v23')
+          S.run(['adb', 'uninstall', P], capture_output=True)
+          if API < 30 and inst('fixed.apk'): run('fixed')
           say('memory', re.findall(r'TOTAL[^\n]*', sh('dumpsys meminfo ' + P))[:2])
           lc = sh('logcat -d -v brief', 120); open(O + '/logcat.txt', 'w').write('\n'.join(l for l in lc.split('\n') if re.search(r'AndroidRuntime|kenisty|chromium|FATAL|DEBUG|ActivityManager.*(kill|died|ANR)|WebView', l))[-300000:])
           bad = [l for l in lc.split('\n') if re.search(r'FATAL EXCEPTION|ANR in io\.github\.kenisty|Fatal signal|Uncaught', l)]; say('CRASHES', len(bad), bad[:6])
@@ -102,7 +110,7 @@ jobs:
           profile: ${{ matrix.profile }}
           ram-size: 3072M
           disk-size: 6000M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -partition-size 4096
           disable-animations: true
           script: python3 t.py ${{ matrix.api }}
 
