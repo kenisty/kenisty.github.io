@@ -1,0 +1,12 @@
+I/ActivityManager( 1575): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 0 on display 0
+W/ActivityManager( 1575): Invalid packageName: io.github.kenisty.church
+I/ActivityManager( 1575): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 0 on display 0
+I/SystemServiceManager( 2547): Starting com.android.server.webkit.WebViewUpdateService
+I/SystemServer( 2547): WebViewFactory preparation
+V/WebViewFactory( 2770): RelroFileCreator (64bit = false),  32-bit lib: /system/app/webview/webview.apk!/lib/x86/libwebviewchromium.so, 64-bit lib: /system/app/webview/webview.apk!/lib/x86_64/libwebviewchromium.so
+I/ActivityManager( 2547): Start proc 2770:WebViewLoader-x86/1037 [android.webkit.WebViewFactory$RelroFileCreator] for 
+V/WebViewFactory( 2789): RelroFileCreator (64bit = true),  32-bit lib: /system/app/webview/webview.apk!/lib/x86/libwebviewchromium.so, 64-bit lib: /system/app/webview/webview.apk!/lib/x86_64/libwebviewchromium.so
+I/ActivityManager( 2547): Start proc 2789:WebViewLoader-x86_64/1037 [android.webkit.WebViewFactory$RelroFileCreator] for 
+I/AndroidRuntime( 2770): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 2789): VM exiting with result code 0, cleanup skipped.
+I/WebViewFactory( 3079): Loading com.android.webview version 44.0.2403.119 (code 246011960)
