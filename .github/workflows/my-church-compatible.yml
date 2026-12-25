@@ -2,7 +2,7 @@ name: Build My Church 2.2 (compatible)
 
 # My Church 2.2: the same pages as 2.1, for more phones (Android 5 and newer).
 # Takes the finished pages from the v2.1 release; only السنكسار is made again, from its new PDF
-# (08_.pdf in the "pdf-books" release).
+# (08_.pdf in the "pdf-books" release). Alhan (alhan2027) is inside too, as its own screen.
 on:
   workflow_dispatch:
   push:
@@ -18,6 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: alhan2027/alhan2027.github.io
+          ref: 5833b0c9e3eba18aee5f4e6414c7a8fce4ca09eb
+          path: alhan
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -41,8 +46,11 @@ jobs:
           gh release download pdf-books --repo ${{ github.repository }} --pattern 08_.pdf --dir new
           mkdir -p 'new/books/02 القداس' && mv new/08_.pdf 'new/books/02 القداس/08_السنكسار.pdf'
 
-      - name: Make the app work on older phones
+      - name: Make the app work on older phones, and add Alhan
         run: |
+          (cd new && npm pack pdfjs-dist@3.11.174 --silent && npm pack @fontsource/amiri@5.2.8 --silent)
+          mkdir -p new/pdfjs new/amiri
+          tar xzf new/pdfjs-dist-3.11.174.tgz -C new/pdfjs && tar xzf new/fontsource-amiri-5.2.8.tgz -C new/amiri
           python3 -m pip install --quiet numpy==2.5.3 opencv-python-headless==5.0.0.93 pypdfium2==5.15.2 pymupdf==2.3 pillow==13.0.0
           cat > compat.py <<'PY'
           import re, os
@@ -73,6 +81,79 @@ jobs:
               if NV: b['nv'] = NV
               return s[:q.start(2)] + json.dumps(j, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + s[q.end(2):]
           shutil.rmtree(A + '/assets/www/data/b010'); shutil.copytree('new/out/data/b010', A + '/assets/www/data/b010')
+
+          # ---- Alhan: its own page inside the app, in the colours of My Church ----
+          b64 = lambda x: base64.b64encode(x if isinstance(x, bytes) else open(x, 'rb').read()).decode()
+          def thumb(f, px, r):
+              i = Image.open(f).convert('RGB'); n = min(i.size); i = i.crop(((i.width - n) // 2, (i.height - n) // 2, (i.width + n) // 2, (i.height + n) // 2)).resize((px, px), Image.LANCZOS)
+              o = io.BytesIO(); i.save(o, 'JPEG', quality=86); return 'data:image/jpeg;base64,' + b64(o.getvalue())
+          JPG = os.path.basename(glob.glob('alhan/*.jpg')[0]); AL_ICON = thumb('alhan/' + JPG, 96, 0); CH_ICON = thumb('churchpdf/icon.png', 96, 0)
+          AL = A + '/assets/www/alhan'; os.makedirs(AL + '/lib', exist_ok=True); os.makedirs(AL + '/fonts', exist_ok=True)
+          shutil.copytree('alhan/pdf', AL + '/pdf', dirs_exist_ok=True); shutil.copy('alhan/' + JPG, AL + '/logo.jpg')
+          for x in ('pdf.min.js', 'pdf.worker.min.js'): shutil.copy('new/pdfjs/package/legacy/build/' + x, AL + '/lib/' + x)
+          FF = ''
+          for sub, rng in (('arabic', ';unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF'), ('latin', '')):
+              for wt in (400, 700):
+                  f = f'amiri-{sub}-{wt}-normal.woff2'; shutil.copy('new/amiri/package/files/' + f, AL + '/fonts/' + f)
+                  FF += '@font-face{font-family:Amiri;src:url(fonts/%s);font-weight:%d%s}' % (f, wt, rng)
+          h = open('alhan/index.html', encoding='utf8').read()
+          h = h.replace('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', 'lib/').replace(JPG, 'logo.jpg')
+          h = re.sub(r'<link (rel="(preconnect|manifest)"|href="https://fonts)[^>]*>\n?', '', h)
+          assert 'cdnjs' not in h and 'googleapis' not in h
+          # ---- the floating button that switches between My Church and Alhan (drag it to any place) ----
+          def toggle(icon, title, click, extra):
+              return '''<style>
+          #tgl{position:fixed;left:8px;top:40%;z-index:36;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid #ecd79c;background:#7d5a2a;box-shadow:0 3px 10px rgba(0,0,0,.4);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+          #tgl:before{content:"";position:absolute;top:-7px;right:-7px;bottom:-7px;left:-7px;border-radius:50%}
+          #tgl img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover;pointer-events:none}
+          #tgl i{position:absolute;right:-5px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:#7d5a2a;border:1px solid #ecd79c;color:#fff;font:700 10px/14px sans-serif;text-align:center;pointer-events:none}
+          body.reading #tgl{opacity:.8}''' + extra + '''
+          </style>
+          <button id="tgl" title="''' + title + '''"><img alt="" draggable="false" src="''' + icon + '''"><i>&#8644;</i></button>
+          <script>
+          (function(){var b=document.getElementById('tgl'),sx,sy,ox,oy,mv=false,dn=false,sk=false;
+          function K(){return'tgl_'+(window.innerWidth>window.innerHeight?'l':'p')}
+          function put(x,y){var w=window.innerWidth-42,h=window.innerHeight-44;x=Math.max(4,Math.min(w,x));y=Math.max(64,Math.min(h,y));b.style.left=x+'px';b.style.top=y+'px';return[x/w,y/h]}
+          function load(){try{var p=JSON.parse(localStorage.getItem(K())||'null');if(p)put(p[0]*(window.innerWidth-42),p[1]*(window.innerHeight-44));else b.style.left=b.style.top=''}catch(e){}}
+          function pt(e){return e.touches&&e.touches[0]||e}
+          function start(e){var r=b.getBoundingClientRect(),t=pt(e);sx=t.clientX;sy=t.clientY;ox=r.left;oy=r.top;dn=true;mv=false;e.stopPropagation();if(e.type=='mousedown')e.preventDefault()}
+          function move(e){if(!dn)return;var t=pt(e),dx=t.clientX-sx,dy=t.clientY-sy;if(!mv&&Math.abs(dx)+Math.abs(dy)<10)return;mv=true;if(e.cancelable)e.preventDefault();e.stopPropagation();b.p=put(ox+dx,oy+dy)}
+          function end(e){if(!dn)return;dn=false;e.stopPropagation();if(mv){sk=true;setTimeout(function(){sk=false},400);try{localStorage.setItem(K(),JSON.stringify(b.p))}catch(x){}}}
+          b.addEventListener('touchstart',start,{passive:true});b.addEventListener('touchmove',move,{passive:false});b.addEventListener('touchend',end);
+          b.addEventListener('mousedown',start);document.addEventListener('mousemove',move);document.addEventListener('mouseup',end);
+          b.addEventListener('click',function(e){e.stopPropagation();if(sk)return;''' + click + '''});
+          window.addEventListener('resize',load);document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});load();
+          })();
+          </script>
+          '''
+          LOOK = (':root{--bg:#fdf8ea;--card:#fff;--line:#eadfc4;--gold:#d8bd84}body.shelf .grid{background:none;box-shadow:none;padding:0}'
+                  'body.shelf .book,body.shelf .book:hover{margin:0 0 .5rem;border:1px solid #ead9ae;border-radius:14px;background:var(--card);box-shadow:0 2px 6px rgba(90,64,32,.12);transform:none}'
+                  'body.dark{--bg:#17140f;--card:#231e17;--line:#4a3f2c}body.dark.shelf .book{border-color:#4a3f2c}body.shelf .book .num.ph{border:0;border-radius:10px}')
+          def brown(m):
+              c = m[2]
+              for x, y in (('#4f0a0f', '#7d5a2a'), ('#a3161f', '#8a5a1c'), ('#5e0d14', '#94703a'), ('#3d070b', '#7a5626'), ('#7a1018', '#7d5a2a'), ('rgba(94,13,20,.8)', 'rgba(148,112,58,.94)'), ('rgba(61,7,11,.8)', 'rgba(122,86,38,.94)')): c = c.replace(x, y)
+              return m[1] + FF + c + LOOK + 'header #toChurch,header #alHome,body.inapp:not(.fs) header #toChurch,body.inapp:not(.fs) header #alHome{padding:0;border:0;background:none;flex:none;height:auto;min-width:0}#toChurch img{width:27px;height:27px;border-radius:8px;border:1.5px solid #ead9ae;display:block;opacity:.92}#alHome img{width:36px;height:36px;border-radius:10px;border:2px solid #ecd79c;display:block}header h1{direction:rtl;justify-content:flex-start}#titleAr{margin-left:0;margin-right:auto}body.inapp:not(.fs) .bar{top:2.65rem}' + m[3]
+          h = re.sub(r'(<style[^>]*>)(.*?)(</style>)', brown, h, count=1, flags=re.S)
+          h = once(h, '<meta name="theme-color" content="#4f0a0f">', '<meta name="theme-color" content="#7d5a2a">')
+          h = once(h, '<header>\n', '<header>\n')
+          h = once(h, '<img class="hlogo" src="logo.jpg" alt="">', '')
+          h = once(h, '</button>\n</header>', '</button>\n  <button class="btn" id="toChurch" title="My Church"><img alt="My Church" src="' + CH_ICON + '"></button>\n  <button class="btn" id="alHome" title="ألحان بالهزات"><img alt="" src="' + AL_ICON + '"></button>\n</header>')
+          h = once(h, '$("home2").onclick=goHome;', '$("home2").onclick=goHome;$("alHome").onclick=goHome;')
+          h = once(h, '<span id="titleText">Alhan</span><span id="titleAr" class="ar">الألحان القبطية</span>', '<span id="titleText">ألحان بالهزات</span><span id="titleAr" class="ar"></span>')
+          h = once(h, '$("titleText").textContent="Alhan";$("titleAr").textContent="الألحان القبطية"', '$("titleText").textContent="ألحان بالهزات";$("titleAr").textContent=""')
+          h = once(h, '\n</body>', '\n' + toggle(CH_ICON, 'My Church', "document.getElementById('toChurch').click()", 'body.fs:not(.ui) #tgl{opacity:0;pointer-events:none}') + '</body>')
+          h = once(h, '<span>&#10013; Alhan</span>', '<span>&#10013; ألحان بالهزات</span>')
+          h = once(h, 'let rz;window.addEventListener("resize"', '$("toChurch").onclick=()=>{try{if(inApp&&AndroidApp.close){AndroidApp.close();return}}catch(e){}parent.__closeAl&&parent.__closeAl()};\nlet rz;window.addEventListener("resize"')
+          # one file for the PC: Alhan's books stay in the My Church page and are read when opened
+          pc = h
+          pc = once(pc, '<script src="lib/pdf.min.js"></script>', ''.join('<script>' + open(AL + '/lib/' + x, encoding='utf8').read().replace('</script', '<\\/script') + '</script>' for x in ('pdf.min.js', 'pdf.worker.min.js')))
+          pc = once(pc, 'pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";', '')
+          pc = once(pc, 'pdfjsLib.getDocument("pdf/"+encodeURIComponent(b.file)).promise', 'pdfjsLib.getDocument({data:Uint8Array.from(atob(parent.document.getElementById("al-"+b.id).textContent),c=>c.charCodeAt(0))}).promise')
+          pc = once(pc, 'if(inApp){$("download").style.display="none";', '$("download").style.display="none";document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(\'a[href^="#"]\');if(a&&!e.defaultPrevented){e.preventDefault();location.hash=a.getAttribute("href").slice(1)}});if(inApp){')
+          for f in re.findall(r'url\((fonts/[^)]+)\)', pc): pc = pc.replace('url(%s)' % f, 'url(data:font/woff2;base64,%s)' % b64(AL + '/' + f))
+          pc = pc.replace('"logo.jpg"', '"data:image/jpeg;base64,%s"' % b64(AL + '/logo.jpg'))
+          AL_PC = '<script type="text/plain" id="al-html">%s</script>\n' % b64(pc.encode()) + ''.join('<script type="text/plain" id="al-%s">%s</script>\n' % (i, b64(AL + '/pdf/' + f)) for i, f in re.findall(r'\{id:"(\d\d)", file:"([^"]+)"', h))
+          assert AL_PC.count('<script') == 18
 
           # ---- the page: older browsers inside old phones ----
           p = A + '/assets/www/index.html'; s = meta(open(p, encoding='utf8').read())
@@ -107,6 +188,25 @@ jobs:
               s = once(s, 'data-a="set"><button>⚙</button>', 'data-a="set"><button>' + GEAR + '</button>')
               s = once(s, '<button data-t="set"><b>⚙</b>', '<button data-t="set"><b>' + GEAR + '</b>')
               s = once(s, '.sdt button.on{color:var(--brown);', '.gi{width:1.15em;height:1.15em;display:block}#bSet .gi,#fab .gi{width:27px;height:27px;margin:auto}.sdt button.on{color:var(--brown);')
+              # floating button to Alhan: while reading it comes and goes with the other floating buttons
+              s = once(s, '\n<div id="scrim"></div>\n', '\n' + toggle(AL_ICON, 'ألحان بالهزات', "document.getElementById('bAl').click()", 'body.reading #tgl.off{opacity:0;pointer-events:none}@media (orientation:landscape) and (max-height:500px){#tgl{top:66px}}') + '<div id="scrim"></div>\n')
+              s = once(s, "fab.classList.remove('off');clearTimeout(fabT)", "fab.classList.remove('off');$('#tgl').classList.remove('off');clearTimeout(fabT)")
+              s = once(s, "function hideFab(){clearTimeout(fabT);fab.classList.add('off')}", "function hideFab(){clearTimeout(fabT);fab.classList.add('off');$('#tgl').classList.add('off')}")
+              # version number at the end of the settings, and Alhan in the help
+              s = once(s, "'</p></details>').join('')+'</div>';", "'</p></details>').join('')+'</div><div class=\"note\" style=\"text-align:center;padding:12px 0 6px;font-size:13px\">My Church — الإصدار <b dir=\"ltr\">2.2</b></div>';")
+              s = once(s, " ['💾 حفظ تلقائي'", " ['🎵 ألحان بالهزات','للتبديل بين My Church والألحان: اضغط على الأيقونة الصغيرة في الشريط العلوي بجوار أيقونة الكنيسة، أو على الزر العائم ⇄ (ويمكنك سحبه إلى أي مكان). كل قسم يبقى عند نفس الصفحة التي كنت فيها.'],\n ['💾 حفظ تلقائي'")
+              s = once(s, 'اضغط «حفظ هذه الصفحة»', 'اضغط ⚙ ثم «حفظ الصفحة»')
+              # Alhan: header switch as in the Bible app (the open one first and bigger, the other beside it and smaller)
+              s = once(s, '  <div class="t" id="hTitle">', '  <button class="ib" id="bAl" title="ألحان بالهزات"><img alt="" src="' + AL_ICON + '"></button>\n  <div class="t" id="hTitle">')
+              s = once(s, '#bSet{flex:none;font-size:24px}', '#bSet{flex:none;font-size:24px}#bAl{flex:none;width:36px;padding:0}@media (max-width:420px){header #hDate{font-size:11px}#bAl{width:32px}header .t{font-size:16px}body:not(.reading) header{gap:4px;padding:0 6px}body:not(.reading) #hIcon{width:40px;height:40px}body:not(.reading) #bMenu{width:34px}}#bAl img{width:30px;height:30px;border-radius:8px;border:1.5px solid #ead9ae;display:block;opacity:.92}#alF{position:fixed;top:0;left:0;width:100%;height:100%;border:0;z-index:99;background:#f6f1e7}')
+              s = once(s, "window.addEventListener('popstate',()=>{if(anyOpen())", """let alF=null;
+              function closeAl(){if(alF)alF.style.display='none'}
+              window.__closeAl=closeAl;
+              $('#bAl').onclick=()=>{closeAll();if(APP&&APP.openAlhan){APP.openAlhan();return}
+                if(alF){alF.style.display='';history.pushState({al:1},'');return}const e=document.getElementById('al-html');alF=document.createElement('iframe');alF.id='alF';alF.allow='fullscreen';
+                if(e)alF.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(e.textContent),c=>c.charCodeAt(0)));else alF.src='alhan/index.html';
+                history.pushState({al:1},'');document.body.appendChild(alF)};
+              window.addEventListener('popstate',()=>{if(alF&&alF.style.display!='none'){if(!(history.state&&history.state.al))closeAl();return}if(anyOpen())""")
               return s
           s = speed(s)
           def css(m):
@@ -119,6 +219,7 @@ jobs:
               c = re.sub(r'(?<![-\w])width:min\((\d+)vw,(\d+)px\)', r'width:\1vw;max-width:\2px', c)
               return m[1] + c + m[3]
           s = re.sub(r'(<style[^>]*>)(.*?)(</style>)', css, s, flags=re.S)
+          open(AL + '/index.html', 'w', encoding='utf8').write(re.sub(r'(<style[^>]*>)(.*?)(</style>)', css, h, flags=re.S))
           s = once(s, "const inflate=async u=>{const r=await fetch(u);", "const inflate=async u=>{if(APP&&typeof DecompressionStream==='undefined'){const q=await fetch(u+'?x=1');if(!q.ok)throw new Error('ملف غير موجود');return q.json()}const r=await fetch(u);")
           early = '''<script>
           (function(){
@@ -142,7 +243,7 @@ jobs:
           q = 'My Church/My Church.html'; h = speed(meta(open(q, encoding='utf8').read()))
           h, n = re.subn(r'<script type="text/plain" id="z-b010-[^"]*">[^<]*</script>\n', '', h); assert n > 10
           new = ''.join('<script type="text/plain" id="z-b010-%s">%s</script>\n' % (os.path.basename(x), base64.b64encode(open(x, 'rb').read()).decode()) for x in sorted(glob.glob('new/out/data/b010/*')))
-          at = h.index('<script type="text/plain" id="z-b011-'); open(q, 'w', encoding='utf8').write(h[:at] + new + h[at:])
+          at = h.index('<script type="text/plain" id="z-b011-'); open(q, 'w', encoding='utf8').write(h[:at] + AL_PC + new + h[at:])
           os.remove('MyChurch-PC.zip')
           with zipfile.ZipFile('MyChurch-PC.zip', 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
               for x in sorted(os.listdir('My Church')): z.write('My Church/' + x, 'My Church/' + x)
@@ -164,6 +265,10 @@ jobs:
           g = once(g, 'minSdk 24', 'minSdk 21')
           g = once(g, 'versionCode 2100 +', 'versionCode 2200 +')
           g = once(g, "keyPassword System.getenv('KS_PASS')\n", "keyPassword System.getenv('KS_PASS')\n        enableV1Signing true; enableV2Signing true; enableV3Signing true\n")
+          g = once(g, '        </activity>\n', '''        </activity>
+                  <activity android:name=".AlhanActivity" android:exported="false"
+                      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"/>
+          ''')
           exec(g, {'os': os, 'A': A, 'PKG': PKG, 'NAME': 'My Church', 'VERSION': '2.2'})
 
           j = open('mc21/MainActivity.java', encoding='utf8').read().replace('__PKG__', PKG)
@@ -190,6 +295,130 @@ jobs:
           d = A + '/java/' + PKG.replace('.', '/'); os.makedirs(d, exist_ok=True)
           open(d + '/MainActivity.java', 'w', encoding='utf8').write(j)
           print('ready')
+          j = open(d + '/MainActivity.java', encoding='utf8').read()
+          j = once(j, '        @JavascriptInterface public boolean isFull() { return full; }\n', '''        @JavascriptInterface public boolean isFull() { return full; }
+                  @JavascriptInterface public void openAlhan() { runOnUiThread(() -> { startActivity(new Intent(MainActivity.this, AlhanActivity.class).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); }); }
+          ''')
+          # both apps stay open behind each other, so leaving My Church must close both
+          j = once(j, 'web.goBack(); else super.onBackPressed();', 'web.goBack(); else finishAffinity();')
+          open(d + '/MainActivity.java', 'w', encoding='utf8').write(j)
+          open(d + '/AlhanActivity.java', 'w', encoding='utf8').write('''package ''' + PKG + ''';
+
+          import android.app.Activity;
+          import android.content.pm.ActivityInfo;
+          import android.graphics.Color;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.view.Window;
+          import android.view.WindowManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.RenderProcessGoneDetail;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.webkit.WebViewAssetLoader;
+
+          /** Alhan inside My Church: same behaviour as the Alhan app (zoom, rotation, full screen, back). */
+          public class AlhanActivity extends Activity {
+              private WebView web;
+              private volatile boolean full = false;
+
+              @Override
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  Window w = getWindow();
+                  w.setStatusBarColor(Color.parseColor("#7d5a2a"));
+                  if (Build.VERSION.SDK_INT >= 28) {
+                      WindowManager.LayoutParams lp = w.getAttributes();
+                      lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                      w.setAttributes(lp);
+                  }
+                  final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                      .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+                  web = new WebView(this);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setSupportZoom(true);
+                  s.setBuiltInZoomControls(true);
+                  s.setDisplayZoomControls(false);
+                  s.setAllowFileAccess(false);
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                          return loader.shouldInterceptRequest(r.getUrl());
+                      }
+                      @Override
+                      public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                          drop(); finish(); return true;
+                      }
+                  });
+                  web.addJavascriptInterface(new Bridge(), "AndroidApp");
+                  setContentView(web);
+                  if (b != null) web.restoreState(b);
+                  else web.loadUrl("https://appassets.androidplatform.net/assets/www/alhan/index.html");
+              }
+
+              private void drop() {
+                  if (web == null) return;
+                  ViewGroup g = (ViewGroup) web.getParent(); if (g != null) g.removeView(web);
+                  web.destroy(); web = null;
+              }
+              @Override protected void onDestroy() { drop(); super.onDestroy(); }
+              @Override protected void onSaveInstanceState(Bundle o) { super.onSaveInstanceState(o); if (web != null) web.saveState(o); }
+              @Override protected void onPause() { super.onPause(); if (web != null) web.onPause(); }
+              @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
+
+              @Override
+              public void onBackPressed() {
+                  if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+              }
+
+              @Override
+              public void onWindowFocusChanged(boolean f) {
+                  super.onWindowFocusChanged(f);
+                  if (f && full) immersive(true);
+              }
+
+              private void immersive(boolean on) {
+                  full = on;
+                  getWindow().getDecorView().setSystemUiVisibility(on
+                      ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                      : View.SYSTEM_UI_FLAG_VISIBLE);
+              }
+
+              class Bridge {
+                  @JavascriptInterface public boolean isFull() { return full; }
+                  @JavascriptInterface public void close() {
+                      runOnUiThread(() -> {
+                          startActivity(new android.content.Intent(AlhanActivity.this, MainActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+                          overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+                      });
+                  }
+                  @JavascriptInterface public void setFull(final boolean on) { runOnUiThread(() -> immersive(on)); }
+                  @JavascriptInterface public void setKeepOn(final boolean on) {
+                      runOnUiThread(() -> {
+                          if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                          else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                      });
+                  }
+                  @JavascriptInterface public void orient(final String o) {
+                      runOnUiThread(() -> {
+                          if ("landscape".equals(o)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                          else if ("portrait".equals(o)) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+                          else setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                          immersive(full);
+                      });
+                  }
+              }
+          }
+          ''')
           PY
           python3 compat.py
 
@@ -228,6 +457,7 @@ jobs:
             - تعمل على أندرويد 5 وما بعده (كانت 7 وما بعده).
             - السنكسار: النسخة الجديدة (972 صفحة). باقي الكتب كما في 2.1 بدون أي تغيير.
             - تصفُّح أسرع وأنعم، خصوصًا في الكتب الكبيرة.
+            - جديد: «ألحان بالهزات» داخل البرنامج (17 كتابًا)، مع التبديل بينها وبين My Church من الشريط العلوي أو من الزر العائم.
             - للموبايل: نزّل MyChurch.apk وافتحه. يُثبَّت فوق النسخ من 1.5 إلى 2.1.
             - إذا كانت النسخة 1.1 على الموبايل، احذفها أولاً.
             - للكمبيوتر: MyChurch-PC.zip (فك الضغط ثم افتح Create desktop shortcut.bat مرة واحدة).
