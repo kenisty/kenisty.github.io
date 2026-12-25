@@ -1,6 +1,6 @@
-name: Build My Church 2.2 (compatible)
+name: Build My Church 2.3 (compatible)
 
-# My Church 2.2: the same pages as 2.1, for more phones (Android 5 and newer).
+# My Church 2.3: the same pages as 2.1, for more phones (Android 5 and newer).
 # Takes the finished pages from the v2.1 release; only السنكسار is made again, from its new PDF
 # (08_.pdf in the "pdf-books" release). Alhan (alhan2027) is inside too, as its own screen.
 on:
@@ -193,7 +193,7 @@ jobs:
               s = once(s, "fab.classList.remove('off');clearTimeout(fabT)", "fab.classList.remove('off');$('#tgl').classList.remove('off');clearTimeout(fabT)")
               s = once(s, "function hideFab(){clearTimeout(fabT);fab.classList.add('off')}", "function hideFab(){clearTimeout(fabT);fab.classList.add('off');$('#tgl').classList.add('off')}")
               # version number at the end of the settings, and Alhan in the help
-              s = once(s, "'</p></details>').join('')+'</div>';", "'</p></details>').join('')+'</div><div class=\"note\" style=\"text-align:center;padding:12px 0 6px;font-size:13px\">My Church — الإصدار <b dir=\"ltr\">2.2</b></div>';")
+              s = once(s, "'</p></details>').join('')+'</div>';", "'</p></details>').join('')+'</div><div class=\"note\" style=\"text-align:center;padding:12px 0 6px;font-size:13px\">My Church — الإصدار <b dir=\"ltr\">2.3</b></div>';")
               s = once(s, " ['💾 حفظ تلقائي'", " ['🎵 ألحان بالهزات','للتبديل بين My Church والألحان: اضغط على الأيقونة الصغيرة في الشريط العلوي بجوار أيقونة الكنيسة، أو على الزر العائم ⇄ (ويمكنك سحبه إلى أي مكان). كل قسم يبقى عند نفس الصفحة التي كنت فيها.'],\n ['💾 حفظ تلقائي'")
               s = once(s, 'اضغط «حفظ هذه الصفحة»', 'اضغط ⚙ ثم «حفظ الصفحة»')
               # Alhan: header switch as in the Bible app (the open one first and bigger, the other beside it and smaller)
@@ -263,13 +263,13 @@ jobs:
           a = m.index('def w(p, t):'); b = m.index("w(A + '/java/'")
           g = m[a:b]
           g = once(g, 'minSdk 24', 'minSdk 21')
-          g = once(g, 'versionCode 2100 +', 'versionCode 2200 +')
+          g = once(g, 'versionCode 2100 +', 'versionCode 2300 +')
           g = once(g, "keyPassword System.getenv('KS_PASS')\n", "keyPassword System.getenv('KS_PASS')\n        enableV1Signing true; enableV2Signing true; enableV3Signing true\n")
           g = once(g, '        </activity>\n', '''        </activity>
                   <activity android:name=".AlhanActivity" android:exported="false"
                       android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"/>
           ''')
-          exec(g, {'os': os, 'A': A, 'PKG': PKG, 'NAME': 'My Church', 'VERSION': '2.2'})
+          exec(g, {'os': os, 'A': A, 'PKG': PKG, 'NAME': 'My Church', 'VERSION': '2.3'})
 
           j = open('mc21/MainActivity.java', encoding='utf8').read().replace('__PKG__', PKG)
           j = once(j, '                return loader.shouldInterceptRequest(u);', '''                String path = u.getPath();
@@ -447,8 +447,8 @@ jobs:
       - name: Publish release (test version)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.2
-          name: My Church v2.2
+          tag_name: v2.3
+          name: My Church v2.3
           prerelease: true
           make_latest: false
           overwrite_files: true
@@ -458,7 +458,7 @@ jobs:
             - السنكسار: النسخة الجديدة (972 صفحة). باقي الكتب كما في 2.1 بدون أي تغيير.
             - تصفُّح أسرع وأنعم، خصوصًا في الكتب الكبيرة.
             - جديد: «ألحان بالهزات» داخل البرنامج (17 كتابًا)، مع التبديل بينها وبين My Church من الشريط العلوي أو من الزر العائم.
-            - للموبايل: نزّل MyChurch.apk وافتحه. يُثبَّت فوق النسخ من 1.5 إلى 2.1.
+            - للموبايل: نزّل MyChurch.apk وافتحه. يُثبَّت فوق النسخ من 1.5 إلى 2.2.
             - إذا كانت النسخة 1.1 على الموبايل، احذفها أولاً.
             - للكمبيوتر: MyChurch-PC.zip (فك الضغط ثم افتح Create desktop shortcut.bat مرة واحدة).
           files: |
