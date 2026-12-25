@@ -1,0 +1,50 @@
+Android 10 Physical size: 1080x1920 Physical density: 420 | webview ['74.0.3729.185']
+INSTALL old.apk -> Performing Streamed Install
+Success
+shot out/api29/01_v2.2.png | on screen: io.github.kenisty.church/.MainActivity | pid 5774
+INSTALL new.apk -> Performing Streamed Install
+Success
+version ['versionCode=2304', 'versionName=2.3']
+shot out/api29/02_home.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+NOT FOUND القداس
+shot out/api29/03_category.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+NOT FOUND السنكسار
+shot out/api29/04_book.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+shot out/api29/05_book_scrolled.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+shot out/api29/06_book_buttons.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+tap ألحان بالهزات [(655, 141, 89, 110)] -> (655, 141)
+shot out/api29/07_alhan_from_header.png | on screen: io.github.kenisty.church/.AlhanActivity | pid 6148
+NOT FOUND Cross
+shot out/api29/08_alhan_book.png | on screen: io.github.kenisty.church/.AlhanActivity | pid 6148
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+shot out/api29/09_back_in_church_same_page.png | on screen: io.github.kenisty.church/.AlhanActivity | pid 6148
+tap ألحان بالهزات [(405, 129, 564, 77), (1005, 129, 100, 97), (1, 135, 2, 60)] -> (1, 135)
+shot out/api29/10_alhan_again_same_page.png | on screen: io.github.kenisty.church/.AlhanActivity | pid 6148
+shot out/api29/11_alhan_after_back1.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+shot out/api29/12_after_back2.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+shot out/api29/13_after_back3.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid 6148
+shot out/api29/14_after_back4.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid 6148
+shot out/api29/15_after_back5.png | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity | pid 6148
+shot out/api29/16_reopened.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+tap الإعدادات [(70, 141, 95, 110), (1, 141, 2, 47), (1, 264, 2, 95)] -> (70, 141)
+shot out/api29/17_settings.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+shot out/api29/18_settings_bottom.png | on screen: io.github.kenisty.church/.MainActivity | pid 6148
+tap ألحان بالهزات [(781, 141, 89, 110)] -> (781, 141)
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+tap ألحان بالهزات [(405, 129, 564, 77), (1005, 129, 100, 97), (1, 135, 2, 60)] -> (405, 129)
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+tap ألحان بالهزات [(405, 129, 564, 77), (1005, 129, 100, 97), (1, 135, 2, 60)] -> (405, 129)
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+tap ألحان بالهزات [(405, 129, 564, 77), (1005, 129, 100, 97), (1, 135, 2, 60)] -> (405, 129)
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+tap ألحان بالهزات [(405, 129, 564, 77), (1005, 129, 100, 97), (1, 135, 2, 60)] -> (405, 129)
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+tap ألحان بالهزات [(405, 129, 564, 77), (1005, 129, 100, 97), (1, 135, 2, 60)] -> (405, 129)
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+tap ألحان بالهزات [(405, 129, 564, 77), (1005, 129, 100, 97), (1, 135, 2, 60)] -> (405, 129)
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+tap ألحان بالهزات [(405, 129, 564, 77), (1005, 129, 100, 97), (1, 135, 2, 60)] -> (405, 129)
+tap My Church [(922, 129, 76, 77)] -> (922, 129)
+shot out/api29/19_after_8_switches.png | on screen: io.github.kenisty.church/.AlhanActivity | pid 6148
+memory ['TOTAL    71431    45180     7100        0    45281    33516    11764', 'TOTAL:    71431      TOTAL SWAP (KB):        0']
+CRASHES 4 ['I/chromium( 6148): [INFO:CONSOLE(22)] "Uncaught SyntaxError: Unexpected token .", source: https://appassets.androidplatform.net/assets/www/alhan/lib/pdf.min.js (22)', 'I/chromium( 6148): [INFO:CONSOLE(272)] "Uncaught ReferenceError: pdfjsLib is not defined", source: https://appassets.androidplatform.net/assets/www/alhan/index.html (272)', 'I/chromium( 6148): [INFO:CONSOLE(22)] "Uncaught SyntaxError: Unexpected token .", source: https://appassets.androidplatform.net/assets/www/alhan/lib/pdf.min.js (22)', 'I/chromium( 6148): [INFO:CONSOLE(272)] "Uncaught ReferenceError: pdfjsLib is not defined", source: https://appassets.androidplatform.net/assets/www/alhan/index.html (272)']

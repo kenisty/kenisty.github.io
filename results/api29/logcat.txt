@@ -1,0 +1,450 @@
+I/GAv4    ( 3519):   adb shell setprop log.tag.GAv4 DEBUG
+I/PackageManager.DexOptimizer( 1899): Running dexopt (dexoptNeeded=1) on: /data/app/io.github.kenisty.church-B7sjIcRgn3I7vv4XEM0v4Q==/base.apk pkg=io.github.kenisty.church isa=x86 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/io.github.kenisty.church-B7sjIcRgn3I7vv4XEM0v4Q==/oat classLoaderContext=PCL[]
+V/installd( 1775): DexInv: --- BEGIN '/data/app/io.github.kenisty.church-B7sjIcRgn3I7vv4XEM0v4Q==/base.apk' ---
+W/dex2oat ( 3935): /apex/com.android.runtime/bin/dex2oat --zip-fd=8 --zip-location=base.apk --input-vdex-fd=-1 --output-vdex-fd=10 --oat-fd=9 --oat-location=/data/app/io.github.kenisty.church-B7sjIcRgn3I7vv4XEM0v4Q==/oat/x86/base.odex --instruction-set=x86 --instruction-set-variant=x86 --instruction-set-features=default --runtime-arg -Xbootclasspath:/apex/com.android.runtime/javalib/core-oj.jar:/apex/com.android.runtime/javalib/core-libart.jar:/apex/com.android.runtime/javalib/okhttp.jar:/apex/com.android.runtime/javalib/bouncycastle.jar:/apex/com.android.runtime/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/android.test.base.jar --runtime-arg -Xms64m --runtime-arg -Xmx512m --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --swap-fd=11 --app-image-fd=12 --image-format=lz4 --classpath-dir=/data/app/io.github.kenisty.church-
+I/dex2oat ( 3935): /apex/com.android.runtime/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/io.github.kenisty.church-B7sjIcRgn3I7vv4XEM0v4Q== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+E/GEL_DELAYED_EVENT_DEBUG( 4236): Failed delayed event dispatch, no dispatchers.
+I/GAv4    ( 4916):   adb shell setprop log.tag.GAv4 DEBUG
+I/ActivityManager( 1899): Start proc 5029:com.android.chrome/u0a136 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+I/GAv4    ( 5130):   adb shell setprop log.tag.GAv4 DEBUG
+E/GEL_DELAYED_EVENT_DEBUG( 5365): Failed delayed event dispatch, no dispatchers.
+I/aopq    ( 2033): Scheduling Phenotype for a PhenotypeSyncImmediately(6, org.chromium.net.cronet) one off with window [1, 2] in seconds [CONTEXT service_id=51 ]
+V/installd( 1775): DexInv: --- END '/data/app/io.github.kenisty.church-B7sjIcRgn3I7vv4XEM0v4Q==/base.apk' (success) ---
+V/BackupManagerService( 1899): restoreAtInstall pkg=io.github.kenisty.church token=1 restoreSet=0
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+W/.kenisty.churc( 5774): Unexpected CPU variant for X86 using defaults: x86
+I/ActivityManager( 1899): Start proc 5774:io.github.kenisty.church/u0a146 for activity {io.github.kenisty.church/io.github.kenisty.church.MainActivity}
+W/.kenisty.churc( 5774): Accessing hidden method Landroid/view/WindowInsets$Builder;->setVisible(IZ)Landroid/view/WindowInsets$Builder; (blacklist, linking, denied)
+W/.kenisty.churc( 5774): Accessing hidden method Landroid/view/Window;->getInsetsController()Landroid/view/WindowInsetsController; (blacklist, linking, denied)
+W/.kenisty.churc( 5774): Accessing hidden method Landroid/view/WindowInsets;->isVisible(I)Z (blacklist, linking, denied)
+W/.kenisty.churc( 5774): Accessing hidden method Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets; (blacklist, linking, denied)
+W/.kenisty.churc( 5774): Accessing hidden method Landroid/view/WindowInsets$Type;->systemGestures()I (blacklist, linking, denied)
+W/.kenisty.churc( 5774): Accessing hidden method Landroid/view/WindowInsets$Type;->mandatorySystemGestures()I (blacklist, linking, denied)
+W/.kenisty.churc( 5774): Accessing hidden method Landroid/view/WindowInsets$Type;->tappableElement()I (blacklist, linking, denied)
+W/RenderThread( 5774): type=1400 audit(0.0:28): avc: denied { write } for name="property_service" dev="tmpfs" ino=841 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.kenisty.church
+I/WebViewFactory( 5774): Loading com.google.android.webview version 74.0.3729.185 (code 373018518)
+I/.kenisty.churc( 5774): The ClassLoaderContext is a special shared library.
+I/.kenisty.churc( 5774): The ClassLoaderContext is a special shared library.
+I/chromium( 5774): [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+I/cr_BrowserStartup( 5774): Initializing chromium process, singleProcess=false
+I/ActivityManager( 1899): Start proc 5811:com.google.android.webview:webview_service/u0a125 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+I/ActivityManager( 1899): Start proc 5830:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0ai9000 for  {io.github.kenisty.church/org.chromium.content.app.SandboxedProcessService0}
+E/chromium( 5774): [ERROR:filesystem_posix.cc(89)] stat /data/user/0/io.github.kenisty.church/cache/WebView/Crashpad: No such file or directory (2)
+E/chromium( 5774): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/io.github.kenisty.church/cache/WebView/Crashpad: No such file or directory (2)
+I/chromium( 5830): [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+I/chatty  ( 5774): uid=10146(io.github.kenisty.church) identical 2 lines
+W/GCM     ( 2033): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+W/GCM     ( 2033): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+I/ChromeSync( 2273): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+I/FontLog ( 2273): Package io.github.kenisty.church has no metadata [CONTEXT service_id=132 ]
+I/ChromeSync( 2273): [Persistence,AffiliationManager] One of affiliation or grouping data for android://bCWM9PjrWktc9Z0tFZMIAUGvmnirvpUNxojIJaZH0BOcLZs-bBxO8SS3vg2I2ez9tILMRHDq3iNaUFYpWHhOLw==@io.github.kenisty.church/ was not found. Marking affiliation data as stale...
+D/ProfileInstaller( 5774): Installing profile for io.github.kenisty.church
+I/ActivityTaskManager( 1899): Displayed io.github.kenisty.church/.MainActivity: +2s12ms
+I/ActivityManager( 1899): Force stopping io.github.kenisty.church appid=10146 user=0: from pid 5998
+I/ActivityManager( 1899): Killing 5774:io.github.kenisty.church/u0a146 (adj 0): stop io.github.kenisty.church
+W/ActivityTaskManager( 1899): Force removing ActivityRecord{9ad255c u0 io.github.kenisty.church/.MainActivity t6 f}: app died, no saved state
+W/InputDispatcher( 1899): channel 'f5642b0 io.github.kenisty.church/io.github.kenisty.church.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+E/InputDispatcher( 1899): channel 'f5642b0 io.github.kenisty.church/io.github.kenisty.church.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+W/InputDispatcher( 1899): Attempted to unregister already unregistered input channel 'f5642b0 io.github.kenisty.church/io.github.kenisty.church.MainActivity (server)'
+E/InputDispatcher( 1899): Window handle Window{f5642b0 u0 io.github.kenisty.church/io.github.kenisty.church.MainActivity} has no registered input channel
+I/ActivityManager( 1899): Killing 5830:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a146i0 (adj 0): isolated not needed
+I/ActivityManager( 1899): Force stopping io.github.kenisty.church appid=10146 user=-1: installPackageLI
+I/PackageManager( 1899): Update package io.github.kenisty.church code path from /data/app/io.github.kenisty.church-B7sjIcRgn3I7vv4XEM0v4Q== to /data/app/io.github.kenisty.church-zlfcNDWmPnKxFRosY9P-2g==; Retain data and using new
+I/PackageManager( 1899): Update package io.github.kenisty.church resource path from /data/app/io.github.kenisty.church-B7sjIcRgn3I7vv4XEM0v4Q== to /data/app/io.github.kenisty.church-zlfcNDWmPnKxFRosY9P-2g==; Retain data and using new
+I/PackageManager.DexOptimizer( 1899): Running dexopt (dexoptNeeded=1) on: /data/app/io.github.kenisty.church-zlfcNDWmPnKxFRosY9P-2g==/base.apk pkg=io.github.kenisty.church isa=x86 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/io.github.kenisty.church-zlfcNDWmPnKxFRosY9P-2g==/oat classLoaderContext=PCL[]
+V/installd( 1775): DexInv: --- BEGIN '/data/app/io.github.kenisty.church-zlfcNDWmPnKxFRosY9P-2g==/base.apk' ---
+W/dex2oat ( 6087): /apex/com.android.runtime/bin/dex2oat --zip-fd=8 --zip-location=base.apk --input-vdex-fd=-1 --output-vdex-fd=10 --oat-fd=9 --oat-location=/data/app/io.github.kenisty.church-zlfcNDWmPnKxFRosY9P-2g==/oat/x86/base.odex --instruction-set=x86 --instruction-set-variant=x86 --instruction-set-features=default --runtime-arg -Xbootclasspath:/apex/com.android.runtime/javalib/core-oj.jar:/apex/com.android.runtime/javalib/core-libart.jar:/apex/com.android.runtime/javalib/okhttp.jar:/apex/com.android.runtime/javalib/bouncycastle.jar:/apex/com.android.runtime/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/android.test.base.jar --runtime-arg -Xms64m --runtime-arg -Xmx512m --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --swap-fd=11 --app-image-fd=12 --image-format=lz4 --classpath-dir=/data/app/io.github.kenisty.church-
+I/dex2oat ( 6087): /apex/com.android.runtime/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/io.github.kenisty.church-zlfcNDWmPnKxFRosY9P-2g== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+V/installd( 1775): DexInv: --- END '/data/app/io.github.kenisty.church-zlfcNDWmPnKxFRosY9P-2g==/base.apk' (success) ---
+I/ActivityManager( 1899): Force stopping io.github.kenisty.church appid=10146 user=0: pkg removed
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+I/ActivityManager( 1899): Start proc 6148:io.github.kenisty.church/u0a146 for activity {io.github.kenisty.church/io.github.kenisty.church.MainActivity}
+W/.kenisty.churc( 6148): Unexpected CPU variant for X86 using defaults: x86
+W/.kenisty.churc( 6148): Accessing hidden method Landroid/view/WindowInsets$Builder;->setVisible(IZ)Landroid/view/WindowInsets$Builder; (blacklist, linking, denied)
+W/.kenisty.churc( 6148): Accessing hidden method Landroid/view/Window;->getInsetsController()Landroid/view/WindowInsetsController; (blacklist, linking, denied)
+W/.kenisty.churc( 6148): Accessing hidden method Landroid/view/WindowInsets;->isVisible(I)Z (blacklist, linking, denied)
+W/.kenisty.churc( 6148): Accessing hidden method Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets; (blacklist, linking, denied)
+W/.kenisty.churc( 6148): Accessing hidden method Landroid/view/WindowInsets$Type;->systemGestures()I (blacklist, linking, denied)
+W/.kenisty.churc( 6148): Accessing hidden method Landroid/view/WindowInsets$Type;->mandatorySystemGestures()I (blacklist, linking, denied)
+W/.kenisty.churc( 6148): Accessing hidden method Landroid/view/WindowInsets$Type;->tappableElement()I (blacklist, linking, denied)
+W/RenderThread( 6148): type=1400 audit(0.0:38): avc: denied { write } for name="property_service" dev="tmpfs" ino=841 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=io.github.kenisty.church
+I/WebViewFactory( 6148): Loading com.google.android.webview version 74.0.3729.185 (code 373018518)
+I/.kenisty.churc( 6148): The ClassLoaderContext is a special shared library.
+I/.kenisty.churc( 6148): The ClassLoaderContext is a special shared library.
+I/ChromeSync( 2273): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+I/FontLog ( 2273): Package io.github.kenisty.church has no metadata [CONTEXT service_id=132 ]
+I/chromium( 6148): [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+I/cr_BrowserStartup( 6148): Initializing chromium process, singleProcess=false
+I/ActivityManager( 1899): Start proc 6196:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0i1 for  {io.github.kenisty.church/org.chromium.content.app.SandboxedProcessService0}
+I/chromium( 6196): [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+I/ChromeSync( 2273): [Persistence,AffiliationManager] One of affiliation or grouping data for android://bCWM9PjrWktc9Z0tFZMIAUGvmnirvpUNxojIJaZH0BOcLZs-bBxO8SS3vg2I2ez9tILMRHDq3iNaUFYpWHhOLw==@io.github.kenisty.church/ was not found. Marking affiliation data as stale...
+I/ActivityTaskManager( 1899): Displayed io.github.kenisty.church/.MainActivity: +1s501ms
+I/chatty  ( 6148): uid=10146(io.github.kenisty.church) Chrome_InProcGp identical 2 lines
+I/.kenisty.churc( 6148): Background young concurrent copying GC freed 39779(7276KB) AllocSpace objects, 5(100KB) LOS objects, 79% free, 1621KB/7765KB, paused 697us total 112.847ms
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.apps.photos/.account.full.FetchAccountPropertiesAppUpgradeBroadcastReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.apps.photos/.account.full.SyncAccountsForLoginBroadcastReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.apps.photos/.experiments.phenotype.full.PhenotypeAppUpgradeBroadcastReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.apps.photos/.notificationchannels.AppUpdateBroadcastReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+W/BroadcastQueue( 1899): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package:io.github.kenisty.church flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+D/ProfileInstaller( 6148): Installing profile for io.github.kenisty.church
+I/GAv4    ( 6399):   adb shell setprop log.tag.GAv4 DEBUG
+I/GAv4    ( 6428):   adb shell setprop log.tag.GAv4 DEBUG
+D/AndroidRuntime( 6509): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6509): Using default boot image
+I/AndroidRuntime( 6509): Leaving lock profiling enabled
+D/AndroidRuntime( 6509): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6509): Shutting down VM
+D/AndroidRuntime( 6560): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6560): Using default boot image
+I/AndroidRuntime( 6560): Leaving lock profiling enabled
+D/AndroidRuntime( 6560): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6560): Shutting down VM
+D/AndroidRuntime( 6590): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6590): Using default boot image
+I/AndroidRuntime( 6590): Leaving lock profiling enabled
+D/AndroidRuntime( 6590): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6590): Shutting down VM
+D/AndroidRuntime( 6602): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6602): Using default boot image
+I/AndroidRuntime( 6602): Leaving lock profiling enabled
+D/AndroidRuntime( 6602): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6602): Shutting down VM
+D/AndroidRuntime( 6614): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6614): Using default boot image
+I/AndroidRuntime( 6614): Leaving lock profiling enabled
+D/AndroidRuntime( 6614): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6614): Shutting down VM
+D/AndroidRuntime( 6626): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6626): Using default boot image
+I/AndroidRuntime( 6626): Leaving lock profiling enabled
+D/AndroidRuntime( 6626): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6626): Shutting down VM
+D/AndroidRuntime( 6638): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6638): Using default boot image
+I/AndroidRuntime( 6638): Leaving lock profiling enabled
+D/AndroidRuntime( 6638): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6638): Shutting down VM
+D/AndroidRuntime( 6718): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6718): Using default boot image
+I/AndroidRuntime( 6718): Leaving lock profiling enabled
+D/AndroidRuntime( 6718): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6718): Shutting down VM
+D/AndroidRuntime( 6742): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6742): Using default boot image
+I/AndroidRuntime( 6742): Leaving lock profiling enabled
+D/AndroidRuntime( 6742): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6742): Shutting down VM
+D/AndroidRuntime( 6759): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6759): Using default boot image
+I/AndroidRuntime( 6759): Leaving lock profiling enabled
+D/AndroidRuntime( 6759): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6759): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x20000 cmp=io.github.kenisty.church/.AlhanActivity} from uid 10146
+I/chromium( 6148): [INFO:CONSOLE(22)] "Uncaught SyntaxError: Unexpected token .", source: https://appassets.androidplatform.net/assets/www/alhan/lib/pdf.min.js (22)
+I/chromium( 6148): [INFO:CONSOLE(272)] "Uncaught ReferenceError: pdfjsLib is not defined", source: https://appassets.androidplatform.net/assets/www/alhan/index.html (272)
+I/WebViewFactory( 2956): Loading com.google.android.webview version 74.0.3729.185 (code 373018518)
+I/chromium( 2956): [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+I/ActivityManager( 1899): Start proc 6820:com.google.android.webview:webview_service/u0a125 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+D/AndroidRuntime( 6871): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6871): Using default boot image
+I/AndroidRuntime( 6871): Leaving lock profiling enabled
+D/AndroidRuntime( 6871): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6871): Shutting down VM
+D/AndroidRuntime( 6898): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6898): Using default boot image
+I/AndroidRuntime( 6898): Leaving lock profiling enabled
+D/AndroidRuntime( 6898): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6898): Shutting down VM
+D/AndroidRuntime( 6915): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6915): Using default boot image
+I/AndroidRuntime( 6915): Leaving lock profiling enabled
+D/AndroidRuntime( 6915): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6915): Shutting down VM
+D/AndroidRuntime( 6938): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6938): Using default boot image
+I/AndroidRuntime( 6938): Leaving lock profiling enabled
+D/AndroidRuntime( 6938): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6938): Shutting down VM
+D/AndroidRuntime( 6952): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6952): Using default boot image
+I/AndroidRuntime( 6952): Leaving lock profiling enabled
+D/AndroidRuntime( 6952): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6952): Shutting down VM
+D/AndroidRuntime( 6969): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6969): Using default boot image
+I/AndroidRuntime( 6969): Leaving lock profiling enabled
+D/AndroidRuntime( 6969): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6969): Shutting down VM
+D/AndroidRuntime( 6994): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 6994): Using default boot image
+I/AndroidRuntime( 6994): Leaving lock profiling enabled
+D/AndroidRuntime( 6994): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 6994): Shutting down VM
+D/AndroidRuntime( 7015): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7015): Using default boot image
+I/AndroidRuntime( 7015): Leaving lock profiling enabled
+D/AndroidRuntime( 7015): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7015): Shutting down VM
+D/AndroidRuntime( 7043): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7043): Using default boot image
+I/AndroidRuntime( 7043): Leaving lock profiling enabled
+D/AndroidRuntime( 7043): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7043): Shutting down VM
+E/Layer   ( 1734): [Surface(name=AppWindowToken{740fde token=Token{40b319 ActivityRecord{5774260 u0 io.github.kenisty.church/.MainActivity t7}}})/@0x695997f - animation-leash#0] No local sync point found
+D/AndroidRuntime( 7078): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7078): Using default boot image
+I/AndroidRuntime( 7078): Leaving lock profiling enabled
+D/AndroidRuntime( 7078): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7078): Shutting down VM
+I/ActivityManager( 1899): Killing 6196:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a146i1 (adj 0): isolated not needed
+D/AndroidRuntime( 7106): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7106): Using default boot image
+I/AndroidRuntime( 7106): Leaving lock profiling enabled
+D/AndroidRuntime( 7106): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7106): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+I/ActivityManager( 1899): Start proc 7135:com.google.android.webview:sandboxed_process1:org.chromium.content.app.SandboxedProcessService1/u0i2 for  {io.github.kenisty.church/org.chromium.content.app.SandboxedProcessService1}
+I/ActivityTaskManager( 1899): Displayed io.github.kenisty.church/.MainActivity: +353ms
+I/chromium( 7135): [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+I/chatty  ( 6148): uid=10146(io.github.kenisty.church) Chrome_InProcGp identical 6 lines
+D/AndroidRuntime( 7183): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7183): Using default boot image
+I/AndroidRuntime( 7183): Leaving lock profiling enabled
+D/AndroidRuntime( 7183): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7183): Shutting down VM
+D/AndroidRuntime( 7200): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7200): Using default boot image
+I/AndroidRuntime( 7200): Leaving lock profiling enabled
+D/AndroidRuntime( 7200): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7200): Shutting down VM
+D/AndroidRuntime( 7222): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7222): Using default boot image
+I/AndroidRuntime( 7222): Leaving lock profiling enabled
+D/AndroidRuntime( 7222): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7222): Shutting down VM
+D/AndroidRuntime( 7234): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7234): Using default boot image
+I/AndroidRuntime( 7234): Leaving lock profiling enabled
+D/AndroidRuntime( 7234): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7234): Shutting down VM
+D/AndroidRuntime( 7246): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7246): Using default boot image
+I/AndroidRuntime( 7246): Leaving lock profiling enabled
+D/AndroidRuntime( 7246): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7246): Shutting down VM
+D/AndroidRuntime( 7258): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7258): Using default boot image
+I/AndroidRuntime( 7258): Leaving lock profiling enabled
+D/AndroidRuntime( 7258): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7258): Shutting down VM
+D/AndroidRuntime( 7270): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7270): Using default boot image
+I/AndroidRuntime( 7270): Leaving lock profiling enabled
+D/AndroidRuntime( 7270): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7270): Shutting down VM
+D/AndroidRuntime( 7283): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7283): Using default boot image
+I/AndroidRuntime( 7283): Leaving lock profiling enabled
+D/AndroidRuntime( 7283): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7283): Shutting down VM
+D/AndroidRuntime( 7304): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7304): Using default boot image
+I/AndroidRuntime( 7304): Leaving lock profiling enabled
+D/AndroidRuntime( 7304): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7304): Shutting down VM
+E/Layer   ( 1734): [Surface(name=AppWindowToken{821d26d token=Token{4beba84 ActivityRecord{2526897 u0 io.github.kenisty.church/.MainActivity t8}}})/@0x64d5705 - animation-leash#0] No local sync point found
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+I/ActivityTaskManager( 1899): Displayed io.github.kenisty.church/.MainActivity: +399ms
+D/AndroidRuntime( 7336): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7336): Using default boot image
+I/AndroidRuntime( 7336): Leaving lock profiling enabled
+D/AndroidRuntime( 7336): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7336): Shutting down VM
+D/AndroidRuntime( 7352): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7352): Using default boot image
+I/AndroidRuntime( 7352): Leaving lock profiling enabled
+D/AndroidRuntime( 7352): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7352): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x20000 cmp=io.github.kenisty.church/.AlhanActivity} from uid 10146
+I/chromium( 6148): [INFO:CONSOLE(22)] "Uncaught SyntaxError: Unexpected token .", source: https://appassets.androidplatform.net/assets/www/alhan/lib/pdf.min.js (22)
+I/chromium( 6148): [INFO:CONSOLE(272)] "Uncaught ReferenceError: pdfjsLib is not defined", source: https://appassets.androidplatform.net/assets/www/alhan/index.html (272)
+D/AndroidRuntime( 7369): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7369): Using default boot image
+I/AndroidRuntime( 7369): Leaving lock profiling enabled
+D/AndroidRuntime( 7369): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7369): Shutting down VM
+D/AndroidRuntime( 7388): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7388): Using default boot image
+I/AndroidRuntime( 7388): Leaving lock profiling enabled
+D/AndroidRuntime( 7388): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7388): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+D/AndroidRuntime( 7407): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7407): Using default boot image
+I/AndroidRuntime( 7407): Leaving lock profiling enabled
+D/AndroidRuntime( 7407): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7407): Shutting down VM
+D/AndroidRuntime( 7424): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7424): Using default boot image
+I/AndroidRuntime( 7424): Leaving lock profiling enabled
+D/AndroidRuntime( 7424): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7424): Shutting down VM
+D/AndroidRuntime( 7438): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7438): Using default boot image
+I/AndroidRuntime( 7438): Leaving lock profiling enabled
+D/AndroidRuntime( 7438): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7438): Shutting down VM
+D/AndroidRuntime( 7457): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7457): Using default boot image
+I/AndroidRuntime( 7457): Leaving lock profiling enabled
+D/AndroidRuntime( 7457): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7457): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+D/AndroidRuntime( 7476): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7476): Using default boot image
+I/AndroidRuntime( 7476): Leaving lock profiling enabled
+D/AndroidRuntime( 7476): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7476): Shutting down VM
+D/AndroidRuntime( 7493): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7493): Using default boot image
+I/AndroidRuntime( 7493): Leaving lock profiling enabled
+D/AndroidRuntime( 7493): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7493): Shutting down VM
+D/AndroidRuntime( 7507): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7507): Using default boot image
+I/AndroidRuntime( 7507): Leaving lock profiling enabled
+D/AndroidRuntime( 7507): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7507): Shutting down VM
+D/AndroidRuntime( 7524): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7524): Using default boot image
+I/AndroidRuntime( 7524): Leaving lock profiling enabled
+D/AndroidRuntime( 7524): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7524): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+D/AndroidRuntime( 7544): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7544): Using default boot image
+I/AndroidRuntime( 7544): Leaving lock profiling enabled
+D/AndroidRuntime( 7544): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7544): Shutting down VM
+D/AndroidRuntime( 7561): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7561): Using default boot image
+I/AndroidRuntime( 7561): Leaving lock profiling enabled
+D/AndroidRuntime( 7561): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7561): Shutting down VM
+D/AndroidRuntime( 7575): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7575): Using default boot image
+I/AndroidRuntime( 7575): Leaving lock profiling enabled
+D/AndroidRuntime( 7575): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7575): Shutting down VM
+D/AndroidRuntime( 7592): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7592): Using default boot image
+I/AndroidRuntime( 7592): Leaving lock profiling enabled
+D/AndroidRuntime( 7592): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7592): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+D/AndroidRuntime( 7617): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7617): Using default boot image
+I/AndroidRuntime( 7617): Leaving lock profiling enabled
+D/AndroidRuntime( 7617): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7617): Shutting down VM
+D/AndroidRuntime( 7634): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7634): Using default boot image
+I/AndroidRuntime( 7634): Leaving lock profiling enabled
+D/AndroidRuntime( 7634): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7634): Shutting down VM
+D/AndroidRuntime( 7648): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7648): Using default boot image
+I/AndroidRuntime( 7648): Leaving lock profiling enabled
+D/AndroidRuntime( 7648): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7648): Shutting down VM
+D/AndroidRuntime( 7665): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7665): Using default boot image
+I/AndroidRuntime( 7665): Leaving lock profiling enabled
+D/AndroidRuntime( 7665): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7665): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+D/AndroidRuntime( 7686): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7686): Using default boot image
+I/AndroidRuntime( 7686): Leaving lock profiling enabled
+D/AndroidRuntime( 7686): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7686): Shutting down VM
+D/AndroidRuntime( 7703): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7703): Using default boot image
+I/AndroidRuntime( 7703): Leaving lock profiling enabled
+D/AndroidRuntime( 7703): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7703): Shutting down VM
+D/AndroidRuntime( 7717): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7717): Using default boot image
+I/AndroidRuntime( 7717): Leaving lock profiling enabled
+D/AndroidRuntime( 7717): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7717): Shutting down VM
+D/AndroidRuntime( 7734): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7734): Using default boot image
+I/AndroidRuntime( 7734): Leaving lock profiling enabled
+D/AndroidRuntime( 7734): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7734): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+D/AndroidRuntime( 7753): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7753): Using default boot image
+I/AndroidRuntime( 7753): Leaving lock profiling enabled
+D/AndroidRuntime( 7753): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7753): Shutting down VM
+D/AndroidRuntime( 7771): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7771): Using default boot image
+I/AndroidRuntime( 7771): Leaving lock profiling enabled
+D/AndroidRuntime( 7771): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7771): Shutting down VM
+D/AndroidRuntime( 7785): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7785): Using default boot image
+I/AndroidRuntime( 7785): Leaving lock profiling enabled
+D/AndroidRuntime( 7785): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7785): Shutting down VM
+D/AndroidRuntime( 7802): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7802): Using default boot image
+I/AndroidRuntime( 7802): Leaving lock profiling enabled
+D/AndroidRuntime( 7802): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7802): Shutting down VM
+I/ActivityTaskManager( 1899): START u0 {flg=0x10000000 cmp=io.github.kenisty.church/.MainActivity} from uid 2000
+D/AndroidRuntime( 7821): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7821): Using default boot image
+I/AndroidRuntime( 7821): Leaving lock profiling enabled
+D/AndroidRuntime( 7821): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7821): Shutting down VM
+D/AndroidRuntime( 7838): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7838): Using default boot image
+I/AndroidRuntime( 7838): Leaving lock profiling enabled
+D/AndroidRuntime( 7838): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7838): Shutting down VM
+D/AndroidRuntime( 7861): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7861): Using default boot image
+I/AndroidRuntime( 7861): Leaving lock profiling enabled
+D/AndroidRuntime( 7861): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7861): Shutting down VM
+D/AndroidRuntime( 7878): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+I/AndroidRuntime( 7878): Using default boot image
+I/AndroidRuntime( 7878): Leaving lock profiling enabled
+D/AndroidRuntime( 7878): Calling main entry com.android.commands.input.Input
+D/AndroidRuntime( 7878): Shutting down VM
+I/.kenisty.churc( 6148): Explicit concurrent copying GC freed 6620(264KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1638KB/3277KB, paused 449us total 7.245ms
