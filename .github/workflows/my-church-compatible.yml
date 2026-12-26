@@ -51,8 +51,28 @@ jobs:
           mkdir -p new/pdfjs new/amiri
           tar xzf new/pdfjs-dist-3.11.174.tgz -C new/pdfjs && tar xzf new/fontsource-amiri-5.2.8.tgz -C new/amiri
           # the PDF viewer in the older form of JavaScript, for phones with an old WebView
+          # functions that phones with an old WebView (Android 10 and older, not updated) do not have
+          cat > new/poly.js <<'JS'
+          (function(g){if(!g.globalThis)g.globalThis=g;
+          function d(o,n,f){if(o&&!o[n])Object.defineProperty(o,n,{value:f,writable:true,configurable:true})}
+          function at(i){i=Math.trunc(i)||0;if(i<0)i+=this.length;return i<0||i>=this.length?undefined:this[i]}
+          function fl(f,t){for(var i=this.length-1;i>=0;i--)if(f.call(t,this[i],i,this))return this[i]}
+          function fi(f,t){for(var i=this.length-1;i>=0;i--)if(f.call(t,this[i],i,this))return i;return -1}
+          [Array.prototype,Object.getPrototypeOf(Uint8Array.prototype)].forEach(function(p){d(p,"at",at);d(p,"findLast",fl);d(p,"findLastIndex",fi)});
+          d(String.prototype,"at",at);
+          d(Array.prototype,"flat",function(n){n=n===undefined?1:n;return this.reduce(function(a,x){return a.concat(Array.isArray(x)&&n>0?x.flat(n-1):[x])},[])});
+          d(Array.prototype,"flatMap",function(f,t){return this.map(f,t).flat()});
+          d(String.prototype,"replaceAll",function(a,b){if(a instanceof RegExp)return this.replace(a,b);return this.replace(new RegExp(String(a).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"),b)});
+          d(Object,"hasOwn",function(o,k){return Object.prototype.hasOwnProperty.call(o,k)});
+          d(Object,"fromEntries",function(e){var o={};Array.from(e).forEach(function(x){o[x[0]]=x[1]});return o});
+          d(Promise,"allSettled",function(l){return Promise.all(Array.from(l).map(function(p){return Promise.resolve(p).then(function(v){return{status:"fulfilled",value:v}},function(r){return{status:"rejected",reason:r}})}))});
+          d(Promise.prototype,"finally",function(f){return this.then(function(v){return Promise.resolve(f()).then(function(){return v})},function(e){return Promise.resolve(f()).then(function(){throw e})})});
+          d(g,"queueMicrotask",function(f){Promise.resolve().then(f)});
+          })(typeof self!="undefined"?self:this);
+          JS
           for f in pdf.min pdf.worker.min; do
             npx --yes esbuild@0.25.0 new/pdfjs/package/legacy/build/$f.js --target=chrome61 --format=iife --minify '--banner:js=typeof globalThis=="undefined"&&(self.globalThis=self);' --allow-overwrite --outfile=new/pdfjs/package/legacy/build/$f.js
+            cat new/poly.js new/pdfjs/package/legacy/build/$f.js > new/x.js && mv new/x.js new/pdfjs/package/legacy/build/$f.js
           done
           python3 -m pip install --quiet numpy==2.5.3 opencv-python-headless==5.0.0.93 pypdfium2==5.15.2 pymupdf==2.3 pillow==13.0.0
           cat > compat.py <<'PY'
@@ -555,7 +575,7 @@ jobs:
           # installs 3.0 over 2.3, opens books, Alhan and the Synaxarium of today; writes PASS only if nothing fails
           import subprocess as S, time, re, os, sys
           import xml.etree.ElementTree as E
-          API = int(sys.argv[1]); O = f'trial/api{API}'; os.makedirs(O, exist_ok=True); P = 'io.github.kenisty.church'; LOG = open(O + '/log.txt', 'w'); N = [0]
+          API = int(sys.argv[1]); O = f'trial/api{API}'; os.makedirs(O, exist_ok=True); P = 'io.github.kenisty.church'; LOG = open(O + '/log.txt', 'w'); N = [0]; JS = []
           def sh(c, t=120):
               try: r = S.run(['adb', 'shell', c], capture_output=True, timeout=t); return (r.stdout + r.stderr).decode('utf8', 'replace').strip()
               except Exception as e: return 'ERR ' + repr(e)[:200]
@@ -587,15 +607,15 @@ jobs:
               tap('١٧٤', 7); shot(f'{k}_synaxarium_today')
               if not tap('ألحان بالهزات', 8): return False
               shot(f'{k}_alhan'); ok &= 'AlhanActivity' in top()
-              sh(f'input tap {W // 2} {int(H * .45)}'); time.sleep(10); shot(f'{k}_alhan_book')
+              sh(f'input tap {W // 2} {int(H * .45)}'); time.sleep(10); shot(f'{k}_alhan_book'); book = bool(find('of 12')); say('book opened', book); ok &= book
               tap('My Church', 5); shot(f'{k}_church_again')
               sh('input keyevent 4'); time.sleep(3); shot(f'{k}_after_back')
-              lc = sh('logcat -d -v brief'); bad = [l for l in lc.split('\n') if re.search(r'FATAL EXCEPTION|ANR in io\.github|Fatal signal|Uncaught', l)]; say('problems', len(bad), [b[:250] for b in bad[:5]])
+              lc = sh('logcat -d -v brief'); bad = [l for l in lc.split('\n') if re.search(r'FATAL EXCEPTION|ANR in io\.github|Fatal signal|Uncaught', l)]; say('problems', len(bad), [b[:250] for b in bad[:5]]); JS.extend(b for b in bad if 'Uncaught' in b)
               return bool(ok and not bad and sh('pidof ' + P))
           sh('settings put secure immersive_mode_confirmations confirmed'); W, H = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
           good = install('old.apk') and install('MyChurch.apk'); say('version', re.findall(r'version(?:Name|Code)=\S+', sh('dumpsys package ' + P))[:2])
           time.sleep(75 if API >= 30 else 10)   # Google services update themselves after the first start
-          good = good and (trial(1) or trial(2))
+          good = good and (trial(1) or trial(2)) and not JS
           say('RESULT', 'PASS' if good else 'FAIL'); open(O + '/result.txt', 'w').write('PASS' if good else 'FAIL')
           PY
 
@@ -643,6 +663,14 @@ jobs:
           cat trial/api34/result.txt; echo; cat trial/api29/result.txt; echo
           [ "$(cat trial/api34/result.txt)" = PASS ] && [ "$(cat trial/api29/result.txt)" = PASS ]
 
+      - name: Name the APK with its version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp MyChurch.apk MyChurch-3.0.apk
+          id=$(gh api repos/${{ github.repository }}/releases/tags/v3.0 --jq '.assets[] | select(.name=="MyChurch.apk") | .id' 2>/dev/null || true)
+          case "$id" in ''|*[!0-9]*) ;; *) gh api -X PATCH repos/${{ github.repository }}/releases/assets/$id -f name=MyChurch-3.0.apk --jq .name ;; esac
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
@@ -662,7 +690,7 @@ jobs:
             - كتب الألحان تفتح بالطول، وتتذكر آخر وضع وآخر صفحة.
             - إصلاح: الألحان تعمل الآن على الموبايلات القديمة.
             - جديد: «ألحان بالهزات» داخل البرنامج (17 كتابًا)، مع التبديل بينها وبين My Church من الشريط العلوي أو من الزر العائم.
-            - للموبايل: نزّل MyChurch.apk وافتحه. يُثبَّت فوق النسخ من 1.5 إلى 2.3.
+            - للموبايل: نزّل MyChurch-3.0.apk وافتحه. يُثبَّت فوق النسخ من 1.5 إلى 2.3.
             - إذا كانت النسخة 1.1 على الموبايل، احذفها أولاً.
           files: |
-            MyChurch.apk
+            MyChurch-3.0.apk
