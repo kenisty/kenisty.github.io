@@ -1,0 +1,26 @@
+install old.apk Performing Streamed Install
+Success
+install MyChurch.apk Performing Streamed Install
+Success
+version ['versionCode=3006', 'versionName=3.0']
+1_home | on screen: io.github.kenisty.church/.MainActivity
+tap ١٧٤ (231, 157)
+1_synaxarium_today | on screen: io.github.kenisty.church/.MainActivity
+tap ألحان بالهزات (625, 141)
+1_alhan | on screen: io.github.kenisty.church/.AlhanActivity
+1_alhan_book | on screen: io.github.kenisty.church/.AlhanActivity
+tap My Church (900, 115)
+1_church_again | on screen: io.github.kenisty.church/.MainActivity
+1_after_back | on screen: io.github.kenisty.church/.MainActivity
+problems 2 ['I/chromium( 6035): [INFO:CONSOLE(27)] "Uncaught TypeError: S.at is not a function", source: https://appassets.androidplatform.net/assets/www/alhan/lib/pdf.worker.min.js (27)', 'I/chromium( 6035): [INFO:CONSOLE(27)] "Uncaught TypeError: S.at is not a function", source: https://appassets.androidplatform.net/assets/www/alhan/lib/pdf.worker.min.js (27)']
+2_home | on screen: io.github.kenisty.church/.MainActivity
+tap ١٧٤ (231, 157)
+2_synaxarium_today | on screen: io.github.kenisty.church/.MainActivity
+tap ألحان بالهزات (625, 141)
+2_alhan | on screen: io.github.kenisty.church/.AlhanActivity
+2_alhan_book | on screen: io.github.kenisty.church/.AlhanActivity
+tap My Church (900, 115)
+2_church_again | on screen: io.github.kenisty.church/.MainActivity
+2_after_back | on screen: io.github.kenisty.church/.MainActivity
+problems 0 []
+RESULT PASS
