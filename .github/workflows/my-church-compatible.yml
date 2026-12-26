@@ -1,6 +1,6 @@
-name: Build My Church 3.3
+name: Build My Church 3.0
 
-# My Church 3.3: the same pages as 2.1, for more phones (Android 5 and newer).
+# My Church 3.0: the same pages as 2.1, for more phones (Android 5 and newer).
 # Takes the finished pages from the v2.1 release; only السنكسار is made again, from its new PDF
 # (08_.pdf in the "pdf-books" release). Alhan (alhan2027) is inside too, as its own screen.
 on:
@@ -303,7 +303,7 @@ jobs:
               # the brown page number comes and goes with the floating buttons
               s = once(s, '#pnum{background:#7d5a2acc}', '#pnum{background:#7d5a2acc;transition:opacity .2s}#pnum.off{opacity:0;pointer-events:none}')
               # version number at the end of the settings, and Alhan in the help
-              s = once(s, "'</p></details>').join('')+'</div>';", "'</p></details>').join('')+'</div><div class=\"note\" style=\"text-align:center;padding:12px 0 6px;font-size:13px\">My Church — الإصدار <b dir=\"ltr\">3.3</b></div>';")
+              s = once(s, "'</p></details>').join('')+'</div>';", "'</p></details>').join('')+'</div><div class=\"note\" style=\"text-align:center;padding:12px 0 6px;font-size:13px\">My Church — الإصدار <b dir=\"ltr\">3.0</b></div>';")
               s = once(s, " ['💾 حفظ تلقائي'", " ['📅 سنكسار اليوم','في الشاشة الرئيسية اضغط على التاريخ القبطي بجوار العنوان، فيفتح سنكسار اليوم مباشرة.'],\n ['🔢 رقم الصفحة','لمسة على الصفحة تُظهر رقم الصفحة مع الأزرار العائمة، ولمسة أخرى تخفيها. اضغط على الرقم للانتقال إلى أي صفحة.'],\n ['🎵 ألحان بالهزات','للتبديل بين My Church والألحان: اضغط على الأيقونة الصغيرة في الشريط العلوي بجوار أيقونة الكنيسة، أو على الزر العائم ⇄ (ويمكنك سحبه إلى أي مكان). كل قسم يبقى عند نفس الصفحة التي كنت فيها. كتب الألحان تفتح بالطول، ويمكنك تدويرها، ويتذكر البرنامج آخر وضع وآخر صفحة.'],\n ['💾 حفظ تلقائي'")
               s = once(s, 'اضغط «حفظ هذه الصفحة»', 'اضغط ⚙ ثم «حفظ الصفحة»')
               # Alhan: header switch as in the Bible app (the open one first and bigger, the other beside it and smaller)
@@ -363,13 +363,13 @@ jobs:
           a = m.index('def w(p, t):'); b = m.index("w(A + '/java/'")
           g = m[a:b]
           g = once(g, 'minSdk 24', 'minSdk 21')
-          g = once(g, 'versionCode 2100 +', 'versionCode 3300 +')
+          g = once(g, 'versionCode 2100 +', 'versionCode 3000 +')
           g = once(g, "keyPassword System.getenv('KS_PASS')\n", "keyPassword System.getenv('KS_PASS')\n        enableV1Signing true; enableV2Signing true; enableV3Signing true\n")
           g = once(g, '        </activity>\n', '''        </activity>
                   <activity android:name=".AlhanActivity" android:exported="false"
                       android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"/>
           ''')
-          exec(g, {'os': os, 'A': A, 'PKG': PKG, 'NAME': 'My Church', 'VERSION': '3.3'})
+          exec(g, {'os': os, 'A': A, 'PKG': PKG, 'NAME': 'My Church', 'VERSION': '3.0'})
 
           j = open('mc21/MainActivity.java', encoding='utf8').read().replace('__PKG__', PKG)
           j = once(j, '                return loader.shouldInterceptRequest(u);', '''                String path = u.getPath();
@@ -552,7 +552,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           cat > try.py <<'PY'
-          # installs 3.3 over 2.3, opens books, Alhan and the Synaxarium of today; writes PASS only if nothing fails
+          # installs 3.0 over 2.3, opens books, Alhan and the Synaxarium of today; writes PASS only if nothing fails
           import subprocess as S, time, re, os, sys
           import xml.etree.ElementTree as E
           API = int(sys.argv[1]); O = f'trial/api{API}'; os.makedirs(O, exist_ok=True); P = 'io.github.kenisty.church'; LOG = open(O + '/log.txt', 'w'); N = [0]
@@ -636,7 +636,7 @@ jobs:
           [ -d trial ] || exit 0
           git clone -q --depth 1 --branch apk-test https://x-access-token:$GH_TOKEN@github.com/${{ github.repository }} b
           rm -rf b/trial && cp -r trial b/trial && cd b && date > trial/done.txt && git add -A trial
-          git -c user.name=apk-test -c user.email=apk-test@users.noreply.github.com commit -qm "Trial of 3.3" && git push -q
+          git -c user.name=apk-test -c user.email=apk-test@users.noreply.github.com commit -qm "Trial of 3.0" && git push -q
 
       - name: Publish only if the trial passed on both phones
         run: |
@@ -646,8 +646,8 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.3
-          name: My Church v3.3
+          tag_name: v3.0
+          name: My Church v3.0
           prerelease: false
           make_latest: true
           overwrite_files: true
