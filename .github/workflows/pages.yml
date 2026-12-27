@@ -30,15 +30,124 @@ jobs:
           npm pack --silent pako@2.1.0
           tar xzf pako-2.1.0.tgz package/dist/pako_inflate.min.js
           cp package/dist/pako_inflate.min.js _site/inflate.js
-      - name: Prepare them for browsers
+      - name: Prepare them for browsers and for reading without internet
         run: |
+          pip install --quiet --break-system-packages pillow
+          cat > _site/sw.js <<'JS'
+          // serves the pages saved on the device; everything else goes to the network
+          const C = 'mychurch-offline'; let L;
+          async function list() { if (L === undefined) { const r = await (await caches.open(C)).match('_o/list'); L = r ? (await r.json()).f : null } return L }
+          self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('message', () => { L = undefined });
+          self.addEventListener('fetch', e => {
+            const u = new URL(e.request.url), base = new URL('./', self.location).pathname;
+            if (e.request.method !== 'GET' || u.origin !== self.location.origin || !u.pathname.startsWith(base) || u.searchParams.has('h')) return;
+            let p = decodeURIComponent(u.pathname.slice(base.length)); if (!p || p.endsWith('/')) p += 'index.html';
+            e.respondWith((async () => {
+              try { const l = await list(); if (l && l[p]) { const r = await (await caches.open(C)).match('_o/' + l[p]); if (r) return r } } catch (x) {}
+              return fetch(e.request) })());
+          });
+          JS
+          cat > _site/offline.js <<'JS'
+          // "work without internet" card in the settings panel (website only)
+          (function () {
+            if (window.AndroidApp || !('serviceWorker' in navigator) || !window.caches || !(window.crypto && crypto.subtle)) return;
+            const C = 'mychurch-offline', $ = s => document.querySelector(s), num = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+            const mb = b => num(Math.max(1, Math.round(b / 1048576))) + ' ميجا', msg = t => window.__appMsg && window.__appMsg(t);
+            const isAl = p => p.startsWith('alhan/'), ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+            let saved = null, site = null, alhan = true, busy = false, stop = false, done = 0, total = 0, err = '';
+            const open = () => caches.open(C);
+            const readSaved = async () => { const r = await (await open()).match('_o/list'); saved = r ? await r.json() : null; if (saved) alhan = saved.alhan };
+            const readSite = async () => { const r = await fetch('files.json?h=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; site = await r.json() };
+            const want = () => site.files.filter(f => alhan || !isAl(f[0]));
+            const missing = async () => { const k = new Set((await (await open()).keys()).map(q => q.url.split('/_o/')[1])); const seen = new Set(); return want().filter(f => !k.has(f[2]) && !seen.has(f[2]) && seen.add(f[2])) };
+            const size = l => l.reduce((a, f) => a + f[1], 0), hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+            async function one(c, f) {
+              for (let t = 0; ; t++) {
+                if (stop) throw 'stop';
+                try {
+                  const r = await fetch(f[0].split('/').map(encodeURIComponent).join('/') + '?h=' + f[2], { cache: 'no-store' }); if (!r.ok) throw Error('http');
+                  const b = await r.arrayBuffer(); if (!hex(await crypto.subtle.digest('SHA-256', b)).startsWith(f[2])) throw Error('changed');
+                  await c.put('_o/' + f[2], new Response(b, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream', 'Content-Length': String(b.byteLength) } }));
+                  done += f[1]; bar(); return
+                } catch (x) { if (x === 'stop' || (x && x.name === 'QuotaExceededError') || t > 2) throw x; await new Promise(y => setTimeout(y, 1500 * (t + 1))) }
+              }
+            }
+            async function run(quiet) {
+              if (busy) return; busy = true; stop = false; err = ''; done = 0; total = 1; draw(); let lock;
+              try {
+                await navigator.serviceWorker.register('sw.js'); await readSite(); const todo = await missing(); total = size(todo) || 1;
+                if (!quiet) { try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist() } catch (x) {} try { lock = await navigator.wakeLock.request('screen') } catch (x) {} }
+                if (navigator.storage && navigator.storage.estimate) { const q = await navigator.storage.estimate(); if (q.quota && q.quota - q.usage < total * 1.05) throw { name: 'QuotaExceededError' } }
+                const c = await open(), queue = todo.slice(); await Promise.all([0, 1, 2, 3].map(async () => { while (queue.length) await one(c, queue.shift()) }));
+                const f = {}; want().forEach(x => f[x[0]] = x[2]); saved = { v: site.v, alhan, bytes: size(want()), f };
+                await c.put('_o/list', new Response(JSON.stringify(saved), { headers: { 'Content-Type': 'application/json' } }));
+                const reg = await navigator.serviceWorker.ready; reg.active.postMessage('list');
+                const keep = new Set(Object.values(f)); keep.add('list'); for (const q of await c.keys()) if (!keep.has(q.url.split('/_o/')[1])) await c.delete(q);
+                msg(quiet ? 'تم تحديث My Church. سيظهر الجديد عند الفتح القادم.' : 'تم الحفظ. يمكنك الآن القراءة بدون إنترنت.')
+              } catch (x) { if (!quiet) err = x === 'stop' ? 'توقف التحميل. اضغط الزر لتكمل من حيث توقفت.' : x && x.name === 'QuotaExceededError' ? 'لا توجد مساحة كافية على الجهاز.' : 'انقطع التحميل. تأكد من الإنترنت ثم اضغط الزر لتكمل من حيث توقفت.' }
+              busy = false; try { lock && lock.release() } catch (x) {} draw()
+            }
+            async function wipe() { if (busy) return; await caches.delete(C); saved = null; const r = await navigator.serviceWorker.getRegistration(); if (r) await r.unregister(); draw(); msg('تم حذف الملفات المحفوظة من الجهاز.') }
+            function bar() { const p = Math.min(100, Math.floor(done / total * 100)), b = $('#offBar'), t = $('#offPct'); if (b) b.style.width = p + '%'; if (t) t.textContent = 'جارٍ التحميل… ' + num(p) + '٪ (' + mb(done) + ' من ' + mb(total) + ')' }
+            const btn = (id, t, solid) => '<button id="' + id + '" style="display:block;width:100%;border-radius:12px;padding:12px;font-size:16.5px;font-weight:700;margin-top:8px;border:1px solid #7a5526;' + (solid ? 'background:#7a5526;color:#fff' : 'background:transparent;color:inherit') + '">' + t + '</button>';
+            function draw() {
+              const B = $('#offB'); if (!B) return; let h = '';
+              if (busy) h = '<div id="offPct" style="font-weight:700;text-align:center"></div><div style="height:14px;border-radius:7px;background:#b89a6655;margin:12px 0;overflow:hidden"><div id="offBar" style="height:100%;width:0;background:#7a5526;transition:width .3s"></div></div><div style="text-align:center;font-size:13.5px">اترك My Church مفتوحًا حتى يكتمل التحميل</div>' + btn('offStop', 'إيقاف');
+              else {
+                const fresh = saved && (!site || (site.v === saved.v && alhan === saved.alhan)), all = site && size(want()), al = site && size(site.files.filter(f => isAl(f[0])));
+                h = '<label style="display:flex;align-items:center;justify-content:space-between;padding:2px 0 8px"><span>مع ألحان بالهزات' + (al ? ' <small>(' + mb(al) + ')</small>' : '') + '</span><span class="sw"><input type="checkbox" id="offAl"' + (alhan ? ' checked' : '') + '><i></i></span></label>';
+                if (saved) h += '<div style="font-weight:700;color:#2e7d32;text-align:center;padding:4px 0">✓ محفوظ على هذا الجهاز ويعمل بدون إنترنت</div>';
+                if (!fresh) h += btn('offGo', saved ? 'تحديث المحفوظ' : 'تحميل للعمل بدون إنترنت' + (all ? ' (' + mb(all) + ')' : ''), true);
+                if (saved) h += btn('offDel', 'حذف المحفوظ من الجهاز');
+                if (err) h += '<div style="color:#b3261e;text-align:center;padding-top:8px;font-weight:700">' + err + '</div>';
+                if (ios && !app && !saved) h += '<div class="note" style="padding:8px 0 0">على الآيفون: أضف My Church إلى الشاشة الرئيسية أولًا، ثم افتحه من الأيقونة واضغط التحميل من هناك.</div>'
+              }
+              B.innerHTML = h; bar();
+              const on = (i, f) => { const e = $('#' + i); if (e) e.onclick = f }; on('offGo', () => run()); on('offStop', () => { stop = true }); on('offDel', wipe);
+              const a = $('#offAl'); if (a) a.onchange = () => { alhan = a.checked; err = ''; draw() }
+            }
+            window.__off = P => {
+              const at = P.querySelector('.hpc').previousElementSibling, w = document.createElement('div');
+              w.innerHTML = '<div class="cap">📥 العمل بدون إنترنت</div><div class="card"><div id="offB" style="padding:12px 14px"></div></div>'; P.insertBefore(w, at); draw();
+              if (!site && !busy) readSite().then(draw, () => {})
+            };
+            const ready = readSaved().catch(() => {}); ready.then(draw);
+            // saved copy: small updates come by themselves, large ones wait for the button
+            setTimeout(async () => { await ready; if (!saved || busy) return; try { await readSite(); if (site.v === saved.v) return; const n = size(await missing()); if (n < 20 * 1048576) run(true); else { draw(); msg('يوجد إصدار جديد: افتح ⚙ واضغط «تحديث المحفوظ».') } } catch (x) {} }, 6000)
+          })();
+          JS
           cat > web.py <<'PY'
-          # browsers without DecompressionStream (iPhone before iOS 16.4, old Chrome) open the pages with inflate.js
+          import base64, hashlib, io, json, os, re
+          from PIL import Image
           p = '_site/index.html'; s = open(p, encoding='utf8').read()
+          def once(a, b):
+              global s
+              assert s.count(a) == 1, (s.count(a), a[:80]); s = s.replace(a, b)
+          # browsers without DecompressionStream (iPhone before iOS 16.4, old Chrome) open the pages with inflate.js
           a = "const r=await fetch(u);if(!r.ok)throw new Error('ملف غير موجود');"
-          assert s.count(a) == 1, s.count(a)
-          s = s.replace(a, a + "if(typeof DecompressionStream==='undefined'){if(!window.pako)await new Promise((y,n)=>{const e=document.createElement('script');e.src='inflate.js';e.onload=y;e.onerror=n;document.head.appendChild(e)});return JSON.parse(pako.inflate(new Uint8Array(await r.arrayBuffer()),{to:'string'}))}")
+          once(a, a + "if(typeof DecompressionStream==='undefined'){if(!window.pako)await new Promise((y,n)=>{const e=document.createElement('script');e.src='inflate.js';e.onload=y;e.onerror=n;document.head.appendChild(e)});return JSON.parse(pako.inflate(new Uint8Array(await r.arrayBuffer()),{to:'string'}))}")
+          # home screen icon
+          im = Image.open(io.BytesIO(base64.b64decode(re.search(r'<link rel="icon" href="data:image/[a-z]+;base64,([^"]+)"', s).group(1)))).convert('RGB')
+          for n in (180, 192, 512): im.resize((n, n), Image.LANCZOS).save(f'_site/icon-{n}.png')
+          json.dump({'name': 'My Church', 'short_name': 'My Church', 'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'lang': 'ar', 'dir': 'rtl', 'background_color': '#fbf4e1', 'theme_color': '#7d5a2a',
+                     'icons': [{'src': f'icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}, open('_site/app.webmanifest', 'w'))
+          once('<title>My Church</title>', '<title>My Church</title><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="My Church">')
+          # work without internet
+          once('P.innerHTML=h;bindSettings(P);', 'P.innerHTML=h;bindSettings(P);if(window.__off)__off(P);')
+          once("const HELP=[", "const HELP=[\n ['📥 العمل بدون إنترنت','افتح ⚙ واضغط «تحميل للعمل بدون إنترنت» مع وجود Wi‑Fi، واترك My Church مفتوحًا حتى يكتمل التحميل. بعدها تقرأ كل الكتب بدون شبكة. على الآيفون: من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح My Church من الأيقونة ثم اضغط التحميل.'],")
+          i = s.rindex('</body>'); s = s[:i] + '<script src="offline.js"></script>' + s[i:]
           open(p, 'w', encoding='utf8').write(s); open('_site/.nojekyll', 'w').close()
+          files = []
+          for d, _, fs in os.walk('_site'):
+              for f in fs:
+                  q = os.path.join(d, f); r = os.path.relpath(q, '_site').replace(os.sep, '/')
+                  if r in ('sw.js', 'files.json', '.nojekyll'): continue
+                  b = open(q, 'rb').read(); files.append([r, len(b), hashlib.sha256(b).hexdigest()[:24]])
+          files.sort(); json.dump({'v': hashlib.sha256(json.dumps(files).encode()).hexdigest()[:12], 'files': files}, open('_site/files.json', 'w'), ensure_ascii=False)
+          print(len(files), 'files', sum(f[1] for f in files) >> 20, 'MB')
           PY
           python3 web.py
           du -sh _site
