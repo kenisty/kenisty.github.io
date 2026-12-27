@@ -1,3 +1,4 @@
+# The website kenisty.github.io shows the same pages as the newest My Church APK (MyChurch-<version>.apk in the Latest release).
 name: Publish site
 on:
   push:
@@ -19,19 +20,28 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Get Kenisty-PC.zip from the sources release
+      - name: Take the pages out of the newest APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.7 --repo ${{ github.repository }} --pattern Kenisty-PC.zip --dir srczip
-          unzip -q srczip/Kenisty-PC.zip
-          rm -rf srczip
-      - name: Split into a website
+          gh release download --repo ${{ github.repository }} --pattern 'MyChurch-*.apk' --dir apk
+          unzip -q apk/MyChurch-*.apk 'assets/www/*'
+          mv assets/www _site
+          npm pack --silent pako@2.1.0
+          tar xzf pako-2.1.0.tgz package/dist/pako_inflate.min.js
+          cp package/dist/pako_inflate.min.js _site/inflate.js
+      - name: Prepare them for browsers
         run: |
-          python3 patch.py Kenisty/Kenisty.html
-          python3 split.py Kenisty/Kenisty.html _site
-          python3 binary.py _site
+          cat > web.py <<'PY'
+          # browsers without DecompressionStream (iPhone before iOS 16.4, old Chrome) open the pages with inflate.js
+          p = '_site/index.html'; s = open(p, encoding='utf8').read()
+          a = "const r=await fetch(u);if(!r.ok)throw new Error('ملف غير موجود');"
+          assert s.count(a) == 1, s.count(a)
+          s = s.replace(a, a + "if(typeof DecompressionStream==='undefined'){if(!window.pako)await new Promise((y,n)=>{const e=document.createElement('script');e.src='inflate.js';e.onload=y;e.onerror=n;document.head.appendChild(e)});return JSON.parse(pako.inflate(new Uint8Array(await r.arrayBuffer()),{to:'string'}))}")
+          open(p, 'w', encoding='utf8').write(s); open('_site/.nojekyll', 'w').close()
+          PY
+          python3 web.py
+          du -sh _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
