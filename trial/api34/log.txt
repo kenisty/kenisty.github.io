@@ -2,22 +2,25 @@ install old.apk Performing Streamed Install
 Success
 install MyChurch.apk Performing Streamed Install
 Success
-version ['versionCode=3302', 'versionName=3.3']
+version ['versionCode=3303', 'versionName=3.3']
 1_home | on screen: io.github.kenisty.church/.MainActivity
-tap القراءات (908, 578)
+tap القراءات None
 1_readings | on screen: io.github.kenisty.church/.MainActivity
-tap السنكسار (664, 578)
+tap السنكسار None
 1_synaxarium | on screen: io.github.kenisty.church/.MainActivity
-tap الدفنار (416, 578)
+tap الدفنار None
 1_difnar | on screen: io.github.kenisty.church/.MainActivity
-tap من تسبحة اليوم (171, 578)
+tap من تسبحة اليوم None
 1_psalmody | on screen: io.github.kenisty.church/.MainActivity
-tap ألحان بالهزات (789, 218)
-1_alhan | on screen: io.github.kenisty.church/.AlhanActivity
-1_alhan_book | on screen: io.github.kenisty.church/.AlhanActivity
-book opened True
-tap My Church (907, 192)
-1_church_again | on screen: io.github.kenisty.church/.MainActivity
-1_after_back | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
-problems 0 []
-RESULT PASS
+tap ألحان بالهزات None
+2_home | on screen: io.github.kenisty.church/.MainActivity
+tap القراءات None
+2_readings | on screen: io.github.kenisty.church/.MainActivity
+tap السنكسار None
+2_synaxarium | on screen: io.github.kenisty.church/.MainActivity
+tap الدفنار None
+2_difnar | on screen: io.github.kenisty.church/.MainActivity
+tap من تسبحة اليوم None
+2_psalmody | on screen: io.github.kenisty.church/.MainActivity
+tap ألحان بالهزات None
+RESULT FAIL

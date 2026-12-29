@@ -2,32 +2,22 @@ install old.apk Performing Streamed Install
 Success
 install MyChurch.apk Performing Streamed Install
 Success
-version ['versionCode=3302', 'versionName=3.3']
-1_home | on screen: ?
-tap القراءات None
-1_readings | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
-tap السنكسار None
-1_synaxarium | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
-tap الدفنار None
-1_difnar | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
-tap من تسبحة اليوم None
-1_psalmody | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
-tap ألحان بالهزات None
-2_home | on screen: io.github.kenisty.church/.MainActivity
-tap القراءات None
-2_readings | on screen: io.github.kenisty.church/.MainActivity
+version ['versionCode=3303', 'versionName=3.3']
+1_home | on screen: io.github.kenisty.church/.MainActivity
+tap القراءات (910, 486)
+1_readings | on screen: io.github.kenisty.church/.MainActivity
 tap السنكسار (664, 486)
-2_synaxarium | on screen: io.github.kenisty.church/.MainActivity
+1_synaxarium | on screen: io.github.kenisty.church/.MainActivity
 tap الدفنار (418, 486)
-2_difnar | on screen: io.github.kenisty.church/.MainActivity
+1_difnar | on screen: io.github.kenisty.church/.MainActivity
 tap من تسبحة اليوم (170, 486)
-2_psalmody | on screen: io.github.kenisty.church/.MainActivity
+1_psalmody | on screen: io.github.kenisty.church/.MainActivity
 tap ألحان بالهزات (781, 141)
-2_alhan | on screen: io.github.kenisty.church/.AlhanActivity
-2_alhan_book | on screen: io.github.kenisty.church/.AlhanActivity
+1_alhan | on screen: io.github.kenisty.church/.AlhanActivity
+1_alhan_book | on screen: io.github.kenisty.church/.AlhanActivity
 book opened True
 tap My Church (900, 115)
-2_church_again | on screen: io.github.kenisty.church/.MainActivity
-2_after_back | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+1_church_again | on screen: io.github.kenisty.church/.MainActivity
+1_after_back | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
 problems 0 []
 RESULT PASS
