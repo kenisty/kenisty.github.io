@@ -2,16 +2,18 @@ install old.apk Performing Streamed Install
 Success
 install MyChurch.apk Performing Streamed Install
 Success
-version ['versionCode=3008', 'versionName=3.0']
+version ['versionCode=3101', 'versionName=3.1']
 1_home | on screen: io.github.kenisty.church/.MainActivity
 tap ١٧٤ (221, 239)
+1_readings_today | on screen: io.github.kenisty.church/.MainActivity
+tap السنكسار (270, 789)
 1_synaxarium_today | on screen: io.github.kenisty.church/.MainActivity
-tap ألحان بالهزات (619, 218)
+tap ألحان بالهزات (789, 218)
 1_alhan | on screen: io.github.kenisty.church/.AlhanActivity
 1_alhan_book | on screen: io.github.kenisty.church/.AlhanActivity
 book opened True
 tap My Church (907, 192)
 1_church_again | on screen: io.github.kenisty.church/.MainActivity
-1_after_back | on screen: io.github.kenisty.church/.MainActivity
+1_after_back | on screen: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
 problems 0 []
 RESULT PASS
