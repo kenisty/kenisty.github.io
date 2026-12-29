@@ -1,9 +1,9 @@
-name: Build My Church 3.3 (pre-release)
+name: Build My Church 3.3
 
 # My Church 3.3 = 3.2 + «أجبيتي» opens on its hours, lighter hymns PDFs (mc33/).
 # My Church 3.2 = 3.1 + third tab «الدفنار», «أجبيتي» first in «صلوات», «التسبحة» (mc32/patch32.py).
 # My Church 3.1 = 3.0 + the page «قراءات اليوم» (readings and Synaxarium of the day) when the Coptic date is tapped.
-# Published as a pre-release only: the site and the latest release stay on 3.0.
+# 3.3 is the stable (latest) release; the site takes its pages from it.
 # My Church 3.0: the same pages as 2.1, for more phones (Android 5 and newer).
 # Takes the finished pages from the v2.1 release; only السنكسار is made again, from its new PDF
 # (08_.pdf in the "pdf-books" release). Alhan (alhan2027) is inside too, as its own screen.
@@ -569,6 +569,17 @@ jobs:
           unzip -q -o MyChurch-3.3-files.zip 'mc33/*'
           python3 mc33/patch33.py android/app/src/main/assets/www/index.html
           python3 mc33/alhan.py android/app/src/main/assets/www/alhan/pdf
+          # 3.3 corrections: the name «الأجبية», and the day and year arrows point outwards
+          python3 - <<'FX'
+          p = 'android/app/src/main/assets/www/index.html'; s = open(p, encoding='utf8').read()
+          def once(a, b):
+              global s
+              assert s.count(a) == 1, (s.count(a), a); s = s.replace(a, b)
+          assert s.count('أجبيتي') == 5, s.count('أجبيتي'); s = s.replace('أجبيتي', 'الأجبية')
+          once('title="اليوم السابق">›<', 'title="اليوم السابق">‹<'); once('title="اليوم التالي">‹<', 'title="اليوم التالي">›<')
+          once('<button data-y="-1">›<', '<button data-y="-1">‹<'); once('<button data-y="1">‹<', '<button data-y="1">›<')
+          open(p, 'w', encoding='utf8').write(s); print('corrected 3.3')
+          FX
 
       - name: Signing key (the same key, so it installs over the old app)
         env:
@@ -694,20 +705,21 @@ jobs:
       - name: Name the APK with its version
         run: cp MyChurch.apk MyChurch-3.3.apk
 
-      - name: Publish pre-release
+      - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v3.3
-          name: My Church v3.3 (تجريبي)
-          prerelease: true
-          make_latest: false
+          name: My Church v3.3
+          prerelease: false
+          make_latest: true
           overwrite_files: true
           body: |
-            إصدار تجريبي من My Church (الإصدار الثابت ما زال 3.0)
-            - «أجبيتي» تفتح على ساعاتها، واحدة تحت الأخرى، ومعها «متابعة القراءة» بآخر صلاة.
-            - القائمة الجانبية داخل «أجبيتي» تعرض فهرس الصلاة المفتوحة وحدها.
+            الإصدار الثابت الأخير من My Church
+            - «الأجبية» تفتح على ساعاتها، واحدة تحت الأخرى، ومعها «متابعة القراءة» بآخر صلاة.
+            - القائمة الجانبية داخل «الأجبية» تعرض فهرس الصلاة المفتوحة وحدها.
+            - تصحيح: الاسم «الأجبية»، واتجاه أسهم اليوم السابق والتالي في «قراءات اليوم».
             - ضغط متوسط لملفات «ألحان بالهزات» فقل حجم التطبيق، بنفس الصفحات والروابط.
-            - وفيه كل ما في 3.2.
+            - وفيه كل ما في 3.1 و3.2: «قراءات اليوم» والسنكسار والدفنار، وبطاقة «اليوم» في الرئيسية، وآخر ثلاثة كتب في «متابعة القراءة».
             - للموبايل: نزّل MyChurch-3.3.apk وافتحه. يُثبَّت فوق 3.0 و3.1 و3.2.
           files: |
             MyChurch-3.3.apk
