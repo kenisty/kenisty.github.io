@@ -1,0 +1,104 @@
+name: Build My Church PC version
+
+# Makes the offline PC folder from the APK of the Latest release and puts it beside it: MyChurch-PC-<version>.zip
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/my-church-pc.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  pc:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Take the pages out of the newest APK
+        run: |
+          gh release download --pattern 'MyChurch-*.apk' --dir apk
+          unzip -q apk/MyChurch-*.apk 'assets/www/*'
+          V=$(basename apk/MyChurch-*.apk .apk); echo "VER=${V#MyChurch-}" >> "$GITHUB_ENV"
+
+      - name: Make the PC folder
+        run: |
+          pip install --quiet --break-system-packages pillow
+          cat > make_pc.py <<'PY'
+          # a small page + books/*.js: each part is read only when it is opened, so the program starts fast
+          import sys, os, re, base64, io, json, shutil, collections
+          W, O = sys.argv[1:3]
+          shutil.rmtree(O, ignore_errors=True); os.makedirs(O)
+          R = lambda p: open(W + '/' + p, 'rb').read(); b64 = lambda b: base64.b64encode(b).decode()
+          s = R('index.html').decode(); al = R('alhan/index.html').decode()
+          def once(t, a, b):
+              assert t.count(a) == 1, (t.count(a), a[:80]); return t.replace(a, b)
+          # ---- the parts: books, the hymns PDFs, the PDF worker ----
+          F = sorted(os.path.relpath(os.path.join(d, f), W).replace(os.sep, '/') for r in ('data', 'alhan/pdf') for d, _, fs in os.walk(W + '/' + r) for f in fs) + ['alhan/lib/pdf.worker.min.js']
+          PIC = collections.defaultdict(list)   # pictures that a page asks for at once: they come with the head of their book
+          for p in F:
+              if p.startswith('data/') and not p.endswith('.z'): PIC[p.split('/')[1]].append(p)
+          num = {p: i for i, p in enumerate(F)}
+          PDF = r'''window.__pdf=async(blob,cw,ch,w,h)=>{const j=new Uint8Array(await blob.arrayBuffer()),E=new TextEncoder(),out=[],off=[];let n=0;const add=x=>{x=typeof x=='string'?E.encode(x):x;out.push(x);n+=x.length},obj=(i,x)=>{off[i]=n;add(i+' 0 obj\n'+x+'\nendobj\n')};
+          add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>');
+          obj(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+w.toFixed(2)+' '+h.toFixed(2)+']/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>');
+          off[4]=n;add('4 0 obj\n<</Type/XObject/Subtype/Image/Width '+cw+'/Height '+ch+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.length+'>>\nstream\n');add(j);add('\nendstream\nendobj\n');
+          const c='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' 0 0 cm /I Do Q';obj(5,'<</Length '+c.length+'>>\nstream\n'+c+'\nendstream');
+          const x=n;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(out,{type:'application/pdf'})};'''
+          IMG = "const urls={};window.__imgUrl=(id,n)=>{const p='data/'+id+'/'+n;return urls[p]||(urls[p]=URL.createObjectURL(new Blob([window.__bin(p)],{type:n.endsWith('.webp')?'image/webp':n.endsWith('.png')?'image/png':'image/jpeg'})))};\n"
+          DEC = "const dec=x=>{const t=atob(x),n=t.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=t.charCodeAt(i);return u};\n"
+          Z = "window.__getZ=async p=>JSON.parse(await new Response(new Blob([await window.__wait(p)]).stream().pipeThrough(new DecompressionStream('deflate'))).text());\n"
+          J = DEC + 'const N=%s,PIC=%s,keep={},got={},wait={};\n' % (json.dumps(num, ensure_ascii=False, separators=(',', ':')), json.dumps(PIC, separators=(',', ':'))) + '''window.__put=(i,x)=>{got[i]=x};
+          const load=p=>{const i=N[p];if(i==null)return Promise.reject(new Error('ملف غير موجود'));
+            return wait[p]||(wait[p]=new Promise((y,n)=>{const e=document.createElement('script');e.src='books/'+i+'.js';
+              e.onload=()=>{e.remove();const x=got[i];delete got[i];delete wait[p];x==null?n(new Error('ملف غير موجود')):y(dec(x))};
+              e.onerror=()=>{e.remove();delete wait[p];n(new Error('مجلد books غير موجود بجانب MyChurch.html'))};document.head.appendChild(e)}))};
+          window.__bin=p=>{if(!keep[p])throw new Error('ملف غير موجود');return keep[p]};
+          window.__wait=async p=>{const m=/^data\\/(\\w+)\\/head\\.z$/.exec(p);if(m&&PIC[m[1]])await Promise.all(PIC[m[1]].map(async q=>{keep[q]=keep[q]||await load(q)}));return load(p)};
+          '''
+          s = once(s, '<title>My Church</title>', '<title>My Church</title><script>\n// PC version: works without internet\n(function(){\n' + J + Z + IMG + PDF + '\n})();\n</script>')
+          s = once(s, "$('#reader').classList.toggle('hidden',v!='reader');", "$('#reader').classList.toggle('hidden',v!='reader');if(v=='reader'){const q=$('#rv');q.tabIndex=-1;q.style.outline='none';q.focus({preventScroll:true})}")
+          s = once(s, "else{const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));const f=new File([blob],name+'.jpg',{type:'image/jpeg'});", "else{let blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.92));if(asPdf)blob=await __pdf(blob,cv.width,cv.height,base.width,base.height);const ext=asPdf?'.pdf':'.jpg';const f=new File([blob],name+ext,{type:blob.type});")
+          s = once(s, "a.download=name+'.jpg';a.click()", "a.download=name+ext;a.click()")
+          s = once(s, " ['🔢 رقم الصفحة',", " ['💻 نسخة الكمبيوتر','تعمل بدون إنترنت، وكل الكتب والألحان معها في المجلد نفسه، وكل كتاب يُقرأ عند فتحه فقط فيفتح البرنامج بسرعة. اترك المجلد كما هو. حرّك الصفحات بعجلة الفأرة أو بالأسهم وPage Up وPage Down، وللتكبير اضغط Ctrl مع عجلة الفأرة. زرا المشاركة يحفظان الصفحة صورة أو PDF في مجلد التنزيلات.'],\n ['🔢 رقم الصفحة',")
+          # ---- Alhan: one page, its parts come from the main page ----
+          al = al.replace('href="logo.jpg"', 'href="data:image/jpeg;base64,%s"' % b64(R('alhan/logo.jpg')))
+          al = re.sub(r'url\((fonts/[^)]+)\)', lambda m: 'url(data:font/woff2;base64,%s)' % b64(R('alhan/' + m[1])), al)
+          al = once(al, '<script src="lib/pdf.min.js"></script>', '<script>' + R('alhan/lib/pdf.min.js').decode().replace('</script', '<\\/script') + '</script>')
+          al = once(al, 'pdfjsLib.GlobalWorkerOptions.workerSrc="lib/pdf.worker.min.js";', 'const wkr=parent.__wait("alhan/lib/pdf.worker.min.js").then(b=>{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([b],{type:"text/javascript"}))});')
+          al = once(al, '$("download").href="pdf/"+encodeURIComponent(b.file);', '$("download").removeAttribute("href");$("download").onclick=async e=>{e.preventDefault();const u=URL.createObjectURL(new Blob([await parent.__wait("alhan/pdf/"+b.file)],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=b.file;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)};')
+          al = once(al, 'await pdfjsLib.getDocument("pdf/"+encodeURIComponent(b.file)).promise', 'await (await wkr,pdfjsLib.getDocument({data:await parent.__wait("alhan/pdf/"+b.file)})).promise')
+          k = al.rindex('</body>'); al = al[:k] + '<script>addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href^=\'#\']");if(a&&!e.defaultPrevented){e.preventDefault();location.hash=a.getAttribute("href")}})</script>' + al[k:]
+          assert not re.search(r'(src|href)="(?!data:|#|https?:)[\w./]+\.(js|css|jpg|png|woff2|pdf)"|url\((?!data:)["\']?[\w./]+\.', al)
+          parts = '<script type="text/plain" id="al-html">%s</script>\n' % b64(al.encode())
+          os.makedirs(O + '/books')
+          for p, i in num.items(): open(f'{O}/books/{i}.js', 'w').write('__put(%d,"%s")' % (i, b64(R(p))))
+          k = s.rindex('</body>'); s = s[:k] + parts + s[k:]
+          open(O + '/MyChurch.html', 'w', encoding='utf8').write(s)
+          # ---- icon and shortcut ----
+          from PIL import Image
+          im = Image.open(io.BytesIO(base64.b64decode(re.search(r'<link rel="icon" href="data:image/[a-z]+;base64,([^"]+)"', s)[1]))).convert('RGBA')
+          im.resize((256, 256), Image.LANCZOS).save(O + '/icon.ico', sizes=[(k, k) for k in (16, 24, 32, 48, 64, 128, 256)])
+          bat = r'''@echo off
+          rem Creates a "My Church" shortcut on the desktop. Keep this folder in its place afterwards.
+          set "APPDIR=%~dp0"
+          powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=$env:APPDIR; $w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Desktop'),'My Church.lnk')); $s.TargetPath=[IO.Path]::Combine($d,'MyChurch.html'); $s.WorkingDirectory=$d; $s.IconLocation=[IO.Path]::Combine($d,'icon.ico')+',0'; $s.Save()"
+          if errorlevel 1 (echo Could not create the shortcut.) else (echo Done. My Church is now on your desktop.)
+          pause
+          '''
+          open(O + '/Create desktop shortcut.bat', 'w', newline='').write(bat.replace('\n', '\r\n'))
+          print('parts', len(F), 'pictures', {k: len(v) for k, v in PIC.items()}, 'page MB', round(os.path.getsize(O + '/MyChurch.html') / 1e6, 1))
+          PY
+          python3 make_pc.py assets/www "My Church"
+          zip -q -r -6 "MyChurch-PC-$VER.zip" "My Church"
+          ls -la *.zip
+
+      - name: Put it in the release
+        run: |
+          gh release upload "v$VER" "MyChurch-PC-$VER.zip" --clobber
+          gh release view "v$VER" --json body --jq .body > notes.md
+          grep -q MyChurch-PC- notes.md || echo "- للكمبيوتر: نزّل MyChurch-PC-$VER.zip وفك الضغط، ثم افتح Create desktop shortcut.bat مرة واحدة. اترك مجلد books بجانب MyChurch.html." >> notes.md
+          gh release edit "v$VER" --notes-file notes.md
