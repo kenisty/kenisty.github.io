@@ -2,7 +2,7 @@ install old.apk Performing Streamed Install
 Success
 install MyChurch.apk Performing Streamed Install
 Success
-version ['versionCode=3201', 'versionName=3.2']
+version ['versionCode=3301', 'versionName=3.3']
 1_home | on screen: io.github.kenisty.church/.MainActivity
 tap القراءات (908, 578)
 1_readings | on screen: io.github.kenisty.church/.MainActivity
