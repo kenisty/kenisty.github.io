@@ -580,6 +580,24 @@ jobs:
           once('<button data-y="-1">›<', '<button data-y="-1">‹<'); once('<button data-y="1">‹<', '<button data-y="1">›<')
           # the page is saved only while the book is on the screen (hidden, it was saved as the last page)
           once('function savePos(){if(!R||!R.els.length)return;', "function savePos(){if(!R||!R.els.length||!$('#rv').clientHeight)return;")
+          # small white names inside the header icons (not in the slim header of «الأجبية»)
+          once('</head>', '''<style>
+          body:not(.agp) #hdr .hl,body:not(.agp) #bMenu,body:not(.agp) #bAl{position:relative;width:50px!important;height:50px!important;min-width:50px;padding:0!important;margin:0;flex:none;display:block;border-radius:12px;overflow:hidden;border:2px solid #ecd59a;box-sizing:border-box;background:#5f4218}
+          body:not(.agp) #hdr{gap:5px;padding:0 6px}
+          body:not(.agp) #bBack{width:26px!important;min-width:0;padding:0!important}
+          body:not(.agp) #bSet{width:30px!important;min-width:0;padding:0!important}
+          @media(max-width:430px){body:not(.agp) #hDate #dG{font-size:11px}body:not(.agp) #hTitle{font-size:16px}}
+          @media(max-width:385px){body:not(.agp) #hdr{gap:3px;padding:0 4px}body:not(.agp) #hdr .hl,body:not(.agp) #bMenu,body:not(.agp) #bAl{width:45px!important;height:48px!important;min-width:45px}body:not(.agp) #hdr .hl::after,body:not(.agp) #bMenu::after,body:not(.agp) #bAl::after{font-size:10px}body:not(.agp) #hDate #dG{font-size:9.5px}body:not(.agp) #hDate #dC{font-size:11px}body:not(.agp) #hTitle{font-size:14.5px}body:not(.agp) #bBack{width:22px!important}body:not(.agp) #bSet{width:26px!important}}
+          body:not(.agp) #hdr .hl>img,body:not(.agp) #bMenu .mcat,body:not(.agp) #bAl img{position:absolute;top:0;left:0;width:100%!important;height:100%!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;object-fit:cover}
+          body:not(.agp) #hdr .hl::after,body:not(.agp) #bMenu::after,body:not(.agp) #bAl::after{position:absolute;left:0;right:0;bottom:0;padding:7px 0 2px;text-align:center;font:700 11px/12px Calibri,'Segoe UI',Tahoma,sans-serif;color:#fff;text-shadow:0 1px 2px #000;background:linear-gradient(#0000,#000c 55%);white-space:nowrap;pointer-events:none}
+          body:not(.agp) #hdr .hl::after{content:'رئيسية'}
+          body:not(.agp) #bMenu::after{content:'فرعية'}
+          body:not(.agp) #bAl::after{content:'ألحان'}
+          body:not(.agp) #bMenu{font-size:24px;line-height:30px}
+          body:not(.agp) #bMenu .mbar{top:0!important;bottom:auto!important;left:0!important;right:auto!important;width:18px;height:18px;line-height:18px;border-radius:0 0 8px 0;font-size:13px}
+          </style></head>''')
+          import re; q = re.findall(r'<img\b[^>]*\bid="hIcon"[^>]*>', s); assert len(q) == 1, len(q); once(q[0], '<span class="hl">' + q[0] + '</span>')
+          for k, v in (('bAl', 'ألحان بالهزات'), ('bMenu', 'القائمة')): once('id="' + k + '"', 'id="' + k + '" aria-label="' + v + '"')
           open(p, 'w', encoding='utf8').write(s); print('corrected 3.3')
           FX
 
@@ -653,6 +671,7 @@ jobs:
               sh('input keyevent 4'); time.sleep(3); shot(f'{k}_after_back')
               lc = sh('logcat -d -v brief'); bad = [l for l in lc.split('\n') if re.search(r'FATAL EXCEPTION|ANR in io\.github|Fatal signal|Uncaught', l)]; say('problems', len(bad), [b[:250] for b in bad[:5]]); JS.extend(b for b in bad if 'Uncaught' in b)
               return bool(ok and not bad and sh('pidof ' + P))
+          sh('settings put global hide_error_dialogs 1');   # a stuck launcher must not cover the app; problems of the app itself are read from logcat
           sh('settings put secure immersive_mode_confirmations confirmed'); W, H = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
           good = install('old.apk') and install('MyChurch.apk'); say('version', re.findall(r'version(?:Name|Code)=\S+', sh('dumpsys package ' + P))[:2])
           time.sleep(75 if API >= 30 else 10)   # Google services update themselves after the first start
@@ -721,6 +740,7 @@ jobs:
             - القائمة الجانبية داخل «الأجبية» تعرض فهرس الصلاة المفتوحة وحدها.
             - تصحيح: الاسم «الأجبية»، واتجاه أسهم اليوم السابق والتالي في «قراءات اليوم».
             - إصلاح: «متابعة القراءة» تحفظ صفحتك الصحيحة بعد الرجوع إلى الرئيسية والخروج من التطبيق.
+            - أسماء صغيرة داخل أيقونات الشريط العلوي: «فرعية» و«رئيسية» و«ألحان».
             - ضغط متوسط لملفات «ألحان بالهزات» فقل حجم التطبيق، بنفس الصفحات والروابط.
             - وفيه كل ما في 3.1 و3.2: «قراءات اليوم» والسنكسار والدفنار، وبطاقة «اليوم» في الرئيسية، وآخر ثلاثة كتب في «متابعة القراءة».
             - للموبايل: نزّل MyChurch-3.3.apk وافتحه. يُثبَّت فوق 3.0 و3.1 و3.2.
